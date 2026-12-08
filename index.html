@@ -1,0 +1,878 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+</head>
+<body style="margin:0">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Les étoiles de Mariya</title>
+<meta name="claude:search" content="Page de jeux éducatifs pour un enfant de grande section et de CP : calcul, suites, mémoire, lecture, sudoku de formes, nombres, monnaie, heure, sons et petits problèmes. Chaque jeu a quatre niveaux et chaque niveau réussi allume une étoile dans un ciel de nuit. Exercices à toucher du doigt, consignes lues à voix haute.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;800&display=swap">
+<style>
+/* Mise en page : une colonne centrée, un bandeau de ciel nocturne en tête (le seul endroit voyant),
+   puis une rangée par jeu. Tout se touche au doigt, les lettres sont en écriture scolaire (Andika). */
+:root{
+  --bg:#e6effb; --surface:#ffffff; --teinte:#d6e3f8; --ink:#1b2550; --muted:#55608c; --line:#c5d3ec;
+  --ciel:#1b2550; --sur-ciel:#eef2ff; --trait-ciel:#5a6aa8;
+  --gold:#f4b41a; --on-gold:#1b2550;
+  --ok:#16845a; --on-ok:#ffffff; --non:#cf3d57;
+  --c1:#de4f2a; --c2:#2a66d9; --c3:#16845a; --c4:#c98a00; --c5:#7d45c9;
+  --f-titre:"Baloo 2","Trebuchet MS",system-ui,sans-serif;
+  --f-texte:"Andika","Comic Sans MS","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#121a3a; --surface:#1d2752; --teinte:#2a376f; --ink:#eef2ff; --muted:#aab5dc; --line:#3a4783;
+    --ciel:#0a1030; --sur-ciel:#eef2ff; --trait-ciel:#46558f;
+    --gold:#ffcc4d; --on-gold:#1b2550;
+    --ok:#45c796; --on-ok:#06281b; --non:#ff7a8c;
+    --c1:#ff8361; --c2:#79a8ff; --c3:#45c796; --c4:#ffc94a; --c5:#b99bff;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#121a3a; --surface:#1d2752; --teinte:#2a376f; --ink:#eef2ff; --muted:#aab5dc; --line:#3a4783;
+  --ciel:#0a1030; --sur-ciel:#eef2ff; --trait-ciel:#46558f;
+  --gold:#ffcc4d; --on-gold:#1b2550;
+  --ok:#45c796; --on-ok:#06281b; --non:#ff7a8c;
+  --c1:#ff8361; --c2:#79a8ff; --c3:#45c796; --c4:#ffc94a; --c5:#b99bff;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--ink); font-family:var(--f-texte); font-size:1.125rem; line-height:1.5;
+  padding-block:1rem 3rem;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+}
+.app{max-width:52rem; margin:0 auto; display:grid; gap:1.25rem}
+button{font:inherit; color:inherit; cursor:pointer; touch-action:manipulation}
+button:focus-visible, summary:focus-visible{outline:4px solid var(--c2); outline-offset:3px}
+
+.entete{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.75rem}
+h1{font-family:var(--f-titre); font-weight:800; font-size:clamp(1.7rem,6vw,2.5rem); line-height:1.1; margin:0; text-wrap:balance}
+.btn{
+  font-family:var(--f-titre); font-weight:600; font-size:1.15rem; line-height:1.2;
+  padding:.6rem 1.2rem; border-radius:999px; border:3px solid var(--ink); background:var(--surface); color:var(--ink);
+}
+.btn.plein{background:var(--ink); color:var(--bg)}
+.btn.discret{border-color:var(--line); font-size:1rem}
+
+/* Accueil */
+.ciel{background:var(--ciel); color:var(--sur-ciel); border-radius:1.25rem; padding:1rem 1rem .9rem; display:grid; gap:.25rem}
+.ciel svg{display:block; width:100%; height:auto}
+.ciel .fil{fill:none; stroke:var(--trait-ciel); stroke-width:1.5; stroke-dasharray:3 5}
+.ciel .eteinte{fill:var(--ciel); stroke:var(--trait-ciel); stroke-width:2}
+.ciel .allumee{fill:var(--gold)}
+.compte{margin:0; text-align:center; font-family:var(--f-titre); font-size:1.25rem}
+.compte b{color:var(--gold); font-size:1.6rem}
+.jeux{display:grid; gap:.75rem}
+.rang{background:var(--surface); border-radius:1.1rem; padding:.9rem 1rem; display:flex; flex-wrap:wrap; align-items:center; gap:.9rem 1rem}
+.rang .qui{display:flex; align-items:center; gap:.8rem; flex:1 1 15rem; min-width:0}
+.rang .picto{flex:none; width:3rem; height:3rem}
+.rang .picto svg{width:100%; height:100%}
+.rang h2{font-family:var(--f-titre); font-weight:800; font-size:1.5rem; line-height:1.1; margin:0}
+.rang p{margin:0; color:var(--muted); font-size:1rem}
+.niveaux{display:flex; gap:.6rem}
+.niv{
+  position:relative; width:3.6rem; height:3.6rem; border-radius:50%; border:3px solid var(--jc); background:var(--surface);
+  font-family:var(--f-titre); font-weight:800; font-size:1.6rem; line-height:1; color:var(--ink);
+}
+.niv.gagne{background:var(--gold); border-color:var(--gold); color:var(--on-gold)}
+.niv.gagne::after{content:"★"; position:absolute; top:-.75rem; right:-.35rem; font-size:1.3rem; color:var(--gold); -webkit-text-stroke:1.5px var(--ink)}
+.parents{background:var(--surface); border-radius:1.1rem; padding:.9rem 1rem; font-size:1rem}
+.parents summary{font-family:var(--f-titre); font-weight:600; font-size:1.15rem; cursor:pointer}
+.parents p{margin:.7rem 0 0; max-width:65ch}
+.parents .bas{margin-top:1rem}
+
+/* Partie */
+.jeu{display:grid; gap:1rem}
+.barre{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.6rem}
+.barre .ou{font-family:var(--f-titre); font-weight:600; color:var(--jc); font-size:1.2rem}
+.pas{display:flex; justify-content:center; gap:.5rem}
+.pas i{width:1rem; height:1rem; border-radius:50%; border:3px solid var(--line); background:var(--surface)}
+.pas i.ici{border-color:var(--jc)}
+.pas i.oui{background:var(--ok); border-color:var(--ok)}
+.pas i.raté{background:var(--non); border-color:var(--non)}
+.consigne{margin:0; text-align:center; font-size:1.25rem; text-wrap:balance}
+#zone{display:grid; gap:1.25rem; justify-items:center}
+.enonce{font-family:var(--f-titre); font-weight:800; font-size:clamp(2.6rem,11vw,4.5rem); line-height:1.15; text-align:center; font-variant-numeric:tabular-nums}
+.enonce.image{font-size:clamp(4.5rem,20vw,7rem); line-height:1.1}
+.enonce.phrase{font-family:var(--f-texte); font-weight:700; font-size:clamp(1.5rem,5.5vw,2.2rem); line-height:1.4; max-width:22ch; text-wrap:balance}
+.enonce .trou, .terme.trou{color:var(--jc)}
+.suite{display:flex; flex-wrap:wrap; justify-content:center; gap:.5rem}
+.terme{
+  min-width:3.4rem; height:3.8rem; padding:0 .5rem; border-radius:.8rem; background:var(--surface); border:3px solid transparent;
+  display:grid; place-items:center; font-family:var(--f-titre); font-weight:800; font-size:1.9rem; font-variant-numeric:tabular-nums;
+}
+.terme svg{width:2.4rem; height:2.4rem}
+.terme.trou{border:3px dashed var(--jc)}
+.reponses{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem; width:100%; max-width:34rem}
+@media (min-width:40rem){ .reponses{grid-template-columns:repeat(4,minmax(0,1fr))} .reponses.large{grid-template-columns:repeat(2,minmax(0,1fr))} }
+.rep{
+  min-height:5.2rem; padding:.4rem; border-radius:1rem; border:3px solid var(--line); background:var(--surface); color:var(--ink);
+  font-family:var(--f-titre); font-weight:800; font-size:2.3rem; line-height:1.1; display:grid; place-items:center; font-variant-numeric:tabular-nums;
+}
+.rep svg{width:3.2rem; height:3.2rem}
+.reponses.ecrit .rep{font-family:var(--f-texte); font-weight:700; font-size:1.8rem}
+.reponses.images .rep{font-size:3.2rem}
+.rep.juste{background:var(--ok); border-color:var(--ok); color:var(--on-ok); animation:saut .4s}
+.rep.faux{border-color:var(--non); opacity:.45; animation:secoue .35s}
+.etat{margin:0; font-family:var(--f-titre); font-weight:600; font-size:1.3rem; color:var(--jc)}
+.grille-m{display:grid; grid-template-columns:repeat(var(--n),1fr); gap:.5rem; width:min(100%, 22rem)}
+.case{aspect-ratio:1; border-radius:.8rem; border:3px solid var(--line); background:var(--surface)}
+.case.allume{background:var(--gold); border-color:var(--gold)}
+.case.trouve{background:var(--ok); border-color:var(--ok)}
+.case.rate{background:var(--non); border-color:var(--non); animation:secoue .35s}
+.slots{display:flex; justify-content:center; gap:.4rem}
+.slot{width:clamp(2.2rem,11vw,3.2rem); height:3.8rem; border-bottom:4px solid var(--ink); display:grid; place-items:center; font-weight:700; font-size:clamp(1.8rem,8vw,2.5rem); line-height:1}
+.tuiles{display:flex; flex-wrap:wrap; justify-content:center; gap:.6rem}
+.tuile{width:3.8rem; height:3.8rem; border-radius:.9rem; border:3px solid var(--jc); background:var(--surface); font-weight:700; font-size:2.1rem; line-height:1}
+.tuile.prise{visibility:hidden}
+.tuile.faux{animation:secoue .35s}
+.sudoku{display:grid; grid-template-columns:repeat(var(--n),1fr); gap:.45rem; width:min(100%, calc(var(--n) * 5.2rem))}
+.sc{aspect-ratio:1; border-radius:.8rem; border:3px solid var(--line); background:var(--surface); display:grid; place-items:center; padding:0}
+.sc.b1{background:var(--teinte)}
+.sc svg{width:68%; height:68%}
+.sc.vide{border-style:dashed; border-color:var(--muted)}
+.sc.choisi{border-style:solid; border-color:var(--jc); box-shadow:0 0 0 4px var(--jc)}
+.sc.faux{animation:secoue .35s}
+.palette{display:flex; justify-content:center; gap:.7rem}
+.pal{width:4.2rem; height:4.2rem; border-radius:1rem; border:3px solid var(--line); background:var(--surface); display:grid; place-items:center; padding:0}
+.pal svg{width:70%; height:70%}
+
+/* Fin de partie */
+.fin{display:grid; gap:1rem; justify-items:center; text-align:center; background:var(--surface); border-radius:1.25rem; padding:1.5rem 1rem}
+.fin svg{width:8rem; height:8rem}
+.fin .gagnee{fill:var(--gold); animation:saut .6s}
+.fin .manquee{fill:none; stroke:var(--line); stroke-width:3}
+.fin h2{font-family:var(--f-titre); font-weight:800; font-size:clamp(1.6rem,6vw,2.2rem); line-height:1.15; margin:0; text-wrap:balance}
+.fin p{margin:0; color:var(--muted); max-width:30ch}
+.fin .suite-boutons{display:flex; flex-wrap:wrap; justify-content:center; gap:.6rem}
+
+/* Jeux du CP */
+.groupe{font-family:var(--f-titre); font-weight:800; font-size:1.3rem; line-height:1.2; margin:.5rem 0 0; color:var(--muted)}
+.enonce.probleme{font-family:var(--f-texte); font-weight:700; font-size:clamp(1.3rem,4.8vw,1.85rem); line-height:1.45; max-width:26ch; text-wrap:pretty; display:grid; justify-items:center; gap:.6rem}
+.enonce.mot{font-family:var(--f-texte); font-weight:700; font-size:clamp(2.4rem,10vw,3.6rem)}
+.mot-trou{font-family:var(--f-texte); font-weight:700; font-size:clamp(2.2rem,9vw,3.2rem); letter-spacing:.05em; line-height:1.3}
+.blanc{display:inline-block; min-width:1.4em; border-bottom:4px solid var(--jc); color:var(--jc); letter-spacing:0}
+.horloge{width:min(70vw,15rem); height:auto}
+.horloge .cadran{fill:var(--surface); stroke:var(--ink); stroke-width:4}
+.horloge .chiffre{fill:var(--ink); font-family:var(--f-titre); font-weight:800; font-size:13px}
+.horloge .trait{stroke:var(--muted); stroke-width:2}
+.horloge .ph{stroke:var(--c1); stroke-width:7; stroke-linecap:round}
+.horloge .pm{stroke:var(--c2); stroke-width:4; stroke-linecap:round}
+.reponses.horloges .rep svg{width:100%; height:auto; max-width:7rem}
+.argent{display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:.4rem; max-width:30rem}
+.argent svg{height:3.4rem; width:auto}
+.reponses.bourses .rep{padding:.6rem}
+.reponses.bourses .argent svg{width:auto; height:2.4rem}
+.etiquette{display:flex; align-items:center; gap:.6rem; font-family:var(--f-titre); font-weight:800; font-size:clamp(2.2rem,9vw,3.4rem)}
+.etiquette span:first-child{font-size:1.4em}
+.cubes{display:flex; flex-wrap:wrap; justify-content:center; align-items:flex-end; gap:.45rem; max-width:30rem}
+.cubes svg{width:auto}
+.cubes .ecart{width:.9rem}
+.tuile.mot{width:auto; min-width:3.8rem; padding:0 .8rem; font-size:1.6rem}
+.phrase-bati{min-height:3.8rem; display:flex; flex-wrap:wrap; justify-content:center; align-items:flex-end; gap:.5rem; font-weight:700; font-size:clamp(1.4rem,5vw,1.9rem); border-bottom:4px solid var(--ink); padding:.3rem .6rem; max-width:30rem; width:100%}
+
+@keyframes secoue{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@keyframes saut{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){ *{animation:none !important} }
+</style>
+
+<div class="app">
+  <header class="entete">
+    <h1>Les étoiles de Mariya</h1>
+    <button class="btn discret" id="son" aria-pressed="true">Son : oui</button>
+  </header>
+  <main id="vue"></main>
+</div>
+
+<script>
+"use strict";
+/* ---------- outils ---------- */
+const rnd = n => Math.floor(Math.random() * n);
+const entre = (a, b) => a + rnd(b - a + 1);
+const tire = a => a[rnd(a.length)];
+const melange = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+function ptsEtoile(cx, cy, R, r) {
+  let s = "";
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r : R;
+    s += (cx + rr * Math.cos(a)).toFixed(1) + "," + (cy + rr * Math.sin(a)).toFixed(1) + " ";
+  }
+  return s.trim();
+}
+/* formes : 0 rond, 1 carré, 2 triangle, 3 étoile, 4 losange ; couleur 0..4 */
+function forme(k, col) {
+  const c = "var(--c" + ((col === undefined ? k : col) + 1) + ")";
+  const d = [
+    '<circle cx="20" cy="20" r="15"/>',
+    '<rect x="6" y="6" width="28" height="28" rx="4"/>',
+    '<polygon points="20,5 36,34 4,34"/>',
+    '<polygon points="' + ptsEtoile(20, 21, 17, 7.5) + '"/>',
+    '<polygon points="20,3 36,20 20,37 4,20"/>'
+  ][k];
+  return '<svg viewBox="0 0 40 40" fill="' + c + '" aria-hidden="true">' + d + "</svg>";
+}
+const NOMS_FORMES = ["rond", "carré", "triangle", "étoile", "losange"];
+
+function choixNombres(ok, ecarts) {
+  const s = new Set([ok]);
+  for (const x of melange(ecarts || [1, -1, 2, -2, 10, -10, 3])) {
+    if (s.size >= 4) break;
+    if (ok + x >= 0) s.add(ok + x);
+  }
+  let k = 4;
+  while (s.size < 4) s.add(ok + k++);
+  const o = melange([...s]);
+  return { options: o.map(String), bonne: o.indexOf(ok) };
+}
+const trou = s => s.replace("?", '<span class="trou">?</span>');
+
+/* ---------- Calcul ---------- */
+function genCalcul(niv) {
+  let t, ok;
+  if (niv === 0) {
+    if (rnd(2)) { const a = entre(1, 8), b = entre(1, 10 - a); t = a + " + " + b + " = ?"; ok = a + b; }
+    else { const a = entre(3, 10), b = entre(1, a - 1); t = a + " − " + b + " = ?"; ok = a - b; }
+  } else if (niv === 1) {
+    if (rnd(2)) { const a = entre(4, 9), b = entre(Math.max(2, 11 - a), 9); t = a + " + " + b + " = ?"; ok = a + b; }
+    else { const a = entre(11, 18), b = entre(2, 9); t = a + " − " + b + " = ?"; ok = a - b; }
+  } else if (niv === 2) {
+    const k = rnd(3);
+    if (k === 0) { const a = entre(2, 12); ok = entre(2, 20 - a); t = a + " + ? = " + (a + ok); }
+    else if (k === 1) { const b = entre(2, 10); ok = entre(2, 10); t = "? + " + b + " = " + (ok + b); }
+    else { const c = entre(8, 20); ok = entre(2, c - 2); t = c + " − ? = " + (c - ok); }
+  } else {
+    const k = rnd(5);
+    if (k === 0) { const a = 10 * entre(1, 5), b = 10 * entre(1, 9 - a / 10); t = a + " + " + b + " = ?"; ok = a + b; }
+    else if (k === 1) { const a = entre(11, 79), b = tire([10, 20]); t = a + " + " + b + " = ?"; ok = a + b; }
+    else if (k === 2) { const n = entre(6, 25); t = n + " + " + n + " = ?"; ok = 2 * n; }
+    else if (k === 3) { const a = entre(2, 9), b = entre(2, 9), c = entre(2, 9); t = a + " + " + b + " + " + c + " = ?"; ok = a + b + c; }
+    else { const a = 10 * entre(3, 9), b = 10 * entre(1, a / 10 - 1); t = a + " − " + b + " = ?"; ok = a - b; }
+  }
+  return Object.assign({ type: "choix", cle: t, enonce: trou(t) }, choixNombres(ok));
+}
+
+/* ---------- Suites ---------- */
+function suiteHtml(termes, iTrou) {
+  return '<div class="suite">' + termes.map((t, i) => i === iTrou ? '<span class="terme trou">?</span>' : '<span class="terme">' + t + "</span>").join("") + "</div>";
+}
+function suiteNombres(seq, iTrou, ecarts) {
+  const vus = seq.map(String); vus[iTrou] = "?";
+  return Object.assign({ type: "choix", cle: vus.join(","), enonce: suiteHtml(seq, iTrou) }, choixNombres(seq[iTrou], ecarts));
+}
+function genSuites(niv) {
+  if (niv === 0) {
+    const motif = tire([[0, 1], [0, 0, 1], [0, 1, 1], [0, 1, 2], [0, 1, 2, 1]]);
+    const f = melange([0, 1, 2, 3, 4]);
+    const p = motif.length, n = 2 * p + rnd(p);
+    const seq = []; for (let i = 0; i <= n; i++) seq.push(f[motif[i % p]]);
+    const opts = melange(f.slice(0, 4));
+    return { type: "choix", cle: "f" + seq.join(""), enonce: suiteHtml(seq.map(k => forme(k)), n),
+             options: opts.map(k => forme(k)), noms: opts.map(k => NOMS_FORMES[k]), bonne: opts.indexOf(seq[n]) };
+  }
+  if (niv === 1) {
+    const pas = tire([2, 3, 5, 10, -1, -2]);
+    const d = pas > 0 ? entre(1, 12) : entre(12, 20);
+    const seq = [0, 1, 2, 3, 4].map(i => d + i * pas);
+    return suiteNombres(seq, 4, [1, -1, 2, -2, pas, -pas]);
+  }
+  if (niv === 2) {
+    const k = rnd(3);
+    if (k === 0) { const seq = [entre(1, 5)]; for (let i = 1; i <= 5; i++) seq.push(seq[i - 1] + i); return suiteNombres(seq, 5, [1, -1, 2, -2, -5, 3]); }
+    if (k === 1) { const seq = [tire([1, 2, 3])]; for (let i = 1; i <= 4; i++) seq.push(seq[i - 1] * 2); return suiteNombres(seq, 4, [2, -2, 4, -4, -seq[3] / 2 | 0, 1]); }
+    const f = melange([0, 1, 2, 3, 4]).slice(0, 2), c = melange([0, 1, 2, 3, 4]).slice(0, 3);
+    const seq = [0, 1, 2, 3, 4].map(i => forme(f[i % 2], c[i % 3])); seq.push("");
+    const opts = melange([[1, 2], [0, 2], [1, 0], [1, 1]]);
+    return { type: "choix", cle: "fc" + f.join("") + c.join(""), enonce: suiteHtml(seq, 5),
+             options: opts.map(o => forme(f[o[0]], c[o[1]])), noms: opts.map(o => NOMS_FORMES[f[o[0]]]),
+             bonne: opts.findIndex(o => o[0] === 1 && o[1] === 2) };
+  }
+  const k = rnd(3);
+  if (k === 0) {
+    const pas = tire([2, 3, 4, 5, -2, -3]);
+    const d = pas > 0 ? entre(1, 10) : entre(15, 25);
+    return suiteNombres([0, 1, 2, 3, 4].map(i => d + i * pas), entre(1, 3), [1, -1, 2, -2, pas, -pas]);
+  }
+  if (k === 1) {
+    const a = entre(1, 5), b = 10 * entre(1, 4), n = entre(5, 6);
+    const seq = []; for (let i = 0; i <= n; i++) seq.push(i % 2 ? b + 10 * ((i - 1) / 2) : a + i / 2);
+    return suiteNombres(seq, n, [1, -1, 10, -10, 2, 9]);
+  }
+  const a = tire([1, 2]), b = tire([3, 4, 5]);
+  const seq = [entre(1, 5)]; for (let i = 1; i <= 6; i++) seq.push(seq[i - 1] + (i % 2 ? a : b));
+  return suiteNombres(seq, 6, [1, -1, 2, -2, b - a, a - b]);
+}
+
+/* ---------- Mémoire ---------- */
+function genMemoire(niv, tour) {
+  const cote = niv === 0 || niv === 3 ? 3 : 4;
+  const nb = [[3, 3, 3, 4, 4, 4], [4, 4, 5, 5, 6, 6], [6, 6, 7, 7, 8, 8], [4, 4, 5, 5, 6, 6]][niv][tour];
+  const toutes = melange(Array.from({ length: cote * cote }, (_, i) => i));
+  const cibles = toutes.slice(0, nb);
+  return { type: "memoire", cle: "m" + cibles.join("-"), cote, cibles, ordre: niv === 3, duree: [2000, 2600, 3200, 0][niv] };
+}
+
+/* ---------- Mots ---------- */
+const MOTS = [
+  ["chat", "🐱", ""], ["lapin", "🐰", "la"], ["vache", "🐮", "va"], ["mouton", "🐑", "mou"], ["cheval", "🐴", "che"],
+  ["poule", "🐔", "pou"], ["lion", "🦁", "li"], ["souris", "🐭", "sou"], ["tortue", "🐢", "tor"], ["poisson", "🐟", "poi"],
+  ["canard", "🦆", "ca"], ["lune", "🌙", "lu"], ["soleil", "☀️", "so"], ["étoile", "⭐", "é"], ["fleur", "🌸", ""],
+  ["arbre", "🌳", "ar"], ["pomme", "🍎", "po"], ["banane", "🍌", "ba"], ["fraise", "🍓", "frai"], ["citron", "🍋", "ci"],
+  ["gâteau", "🎂", "gâ"], ["maison", "🏠", "mai"], ["vélo", "🚲", "vé"], ["voiture", "🚗", "voi"], ["bateau", "⛵", "ba"],
+  ["avion", "✈️", "a"], ["ballon", "🎈", "ba"], ["livre", "📕", "li"], ["robot", "🤖", "ro"], ["nuage", "☁️", "nu"],
+  ["papillon", "🦋", "pa"], ["carotte", "🥕", "ca"], ["tomate", "🍅", "to"], ["fusée", "🚀", "fu"], ["clé", "🔑", ""],
+  ["train", "🚂", ""], ["chapeau", "🎩", "cha"], ["moto", "🏍️", "mo"]
+];
+const IMAGE = Object.fromEntries(MOTS.map(m => [m[0], m[1]]));
+const PHRASES = [
+  ["Il brille dans le ciel pendant la journée.", "soleil", ["lune", "étoile", "nuage"]],
+  ["Elle brille la nuit et elle change de forme.", "lune", ["soleil", "nuage", "fleur"]],
+  ["Il a de longues oreilles et il aime les carottes.", "lapin", ["chat", "mouton", "souris"]],
+  ["Elle donne du lait et elle fait meuh.", "vache", ["poule", "cheval", "mouton"]],
+  ["C'est le roi des animaux, il rugit très fort.", "lion", ["chat", "cheval", "souris"]],
+  ["Elle marche lentement et porte sa maison sur son dos.", "tortue", ["souris", "poule", "maison"]],
+  ["Il vit sous l'eau et il n'a pas de pattes.", "poisson", ["canard", "tortue", "bateau"]],
+  ["On pédale pour le faire avancer.", "vélo", ["moto", "voiture", "train"]],
+  ["Il vole dans le ciel avec des passagers.", "avion", ["papillon", "canard", "bateau"]],
+  ["Elle décolle pour aller dans l'espace.", "fusée", ["avion", "voiture", "lune"]],
+  ["Il roule sur des rails.", "train", ["voiture", "vélo", "bateau"]],
+  ["On tourne ses pages pour lire une histoire.", "livre", ["clé", "ballon", "chapeau"]],
+  ["Elle sert à ouvrir la porte de la maison.", "clé", ["maison", "livre", "voiture"]],
+  ["C'est un fruit jaune et très acide.", "citron", ["banane", "pomme", "fraise"]],
+  ["C'est un fruit long et jaune.", "banane", ["citron", "carotte", "pomme"]],
+  ["On souffle les bougies posées dessus.", "gâteau", ["ballon", "pomme", "chapeau"]],
+  ["Il est blanc ou gris et il apporte la pluie.", "nuage", ["lune", "soleil", "mouton"]],
+  ["Elle pond des œufs et elle fait cot cot.", "poule", ["canard", "vache", "lapin"]],
+  ["Il avance sur la mer avec une voile.", "bateau", ["poisson", "train", "avion"]],
+  ["Elle est orange et elle pousse dans la terre.", "carotte", ["tomate", "banane", "fleur"]],
+  ["Il a des ailes de toutes les couleurs et il se pose sur les fleurs.", "papillon", ["canard", "avion", "fleur"]],
+  ["On le met sur la tête.", "chapeau", ["ballon", "livre", "clé"]]
+];
+function procheDabord(liste, lettre) {
+  const m = melange(liste);
+  return m.filter(x => x[0] === lettre).concat(m.filter(x => x[0] !== lettre));
+}
+function genMots(niv) {
+  if (niv === 0) {
+    const m = tire(MOTS.filter(x => x[2]));
+    const autres = [...new Set(MOTS.map(x => x[2]).filter(s => s && s !== m[2]))];
+    const opts = melange([m[2]].concat(procheDabord(autres, m[2][0]).slice(0, 3)));
+    return { type: "choix", cle: "s" + m[0], enonce: m[1], cls: "image", rcls: "ecrit", options: opts, bonne: opts.indexOf(m[2]) };
+  }
+  if (niv === 1) {
+    const m = tire(MOTS);
+    const autres = MOTS.map(x => x[0]).filter(s => s !== m[0]);
+    const opts = melange([m[0]].concat(procheDabord(autres, m[0][0]).slice(0, 3)));
+    return { type: "choix", cle: "w" + m[0], enonce: m[1], cls: "image", rcls: "ecrit large", options: opts, bonne: opts.indexOf(m[0]) };
+  }
+  if (niv === 2) {
+    const m = tire(MOTS.filter(x => x[0].length >= 4 && x[0].length <= 6));
+    let t = melange([...m[0]]);
+    for (let i = 0; i < 10 && t.join("") === m[0]; i++) t = melange(t);
+    return { type: "lettres", cle: "l" + m[0], mot: m[0], image: m[1], tuiles: t };
+  }
+  const p = tire(PHRASES);
+  const opts = melange([p[1]].concat(p[2]));
+  return { type: "choix", cle: "p" + p[1], enonce: p[0], cls: "phrase", rcls: "images", options: opts.map(w => IMAGE[w]), noms: opts, bonne: opts.indexOf(p[1]) };
+}
+
+/* ---------- Grilles ---------- */
+function placeOk(g, N, r, c, v) {
+  for (let k = 0; k < N; k++) if (g[r * N + k] === v || g[k * N + c] === v) return false;
+  if (N === 4) { const br = r - r % 2, bc = c - c % 2; for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) if (g[(br + a) * 4 + bc + b] === v) return false; }
+  return true;
+}
+function compteSolutions(g, N) {
+  const i = g.indexOf(-1);
+  if (i < 0) return 1;
+  let n = 0; const r = Math.floor(i / N), c = i % N;
+  for (let v = 0; v < N && n < 2; v++) if (placeOk(g, N, r, c, v)) { g[i] = v; n += compteSolutions(g, N); g[i] = -1; }
+  return n;
+}
+function genGrille(niv) {
+  const N = niv < 2 ? 3 : 4, trous = [3, 5, 6, 9][niv];
+  const sol = [];
+  if (N === 3) {
+    const p = melange([0, 1, 2]), dec = melange([0, 1, 2]);
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) sol.push(p[(c + dec[r]) % 3]);
+  } else {
+    const base = [[0, 1, 2, 3], [2, 3, 0, 1], [1, 0, 3, 2], [3, 2, 1, 0]];
+    const ordre = () => melange([melange([0, 1]), melange([2, 3])]).flat();
+    const lignes = ordre(), cols = ordre(), p = melange([0, 1, 2, 3]);
+    for (const r of lignes) for (const c of cols) sol.push(p[base[r][c]]);
+  }
+  const grille = sol.slice(); let retire = 0;
+  for (const i of melange(sol.map((_, k) => k))) {
+    if (retire >= trous) break;
+    const v = grille[i]; grille[i] = -1;
+    if (compteSolutions(grille.slice(), N) === 1) retire++; else grille[i] = v;
+  }
+  return { type: "grille", cle: "g" + grille.join(""), n: N, sol, grille };
+}
+
+/* ========== Jeux du CP ========== */
+const Maj = s => s[0].toUpperCase() + s.slice(1);
+function optsTextes(ok, cands, fab) {
+  const s = [ok];
+  for (const c of cands) { if (s.length >= 4) break; if (!s.includes(c)) s.push(c); }
+  for (let t = 0; s.length < 4 && t < 50; t++) { const c = fab(); if (!s.includes(c)) s.push(c); }
+  const o = melange(s);
+  return { options: o, bonne: o.indexOf(ok) };
+}
+
+/* ---------- Nombres ---------- */
+const UNITES = ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "onze", "douze", "treize", "quatorze", "quinze", "seize", "dix-sept", "dix-huit", "dix-neuf"];
+const DIZ = ["", "", "vingt", "trente", "quarante", "cinquante", "soixante", "soixante", "quatre-vingt", "quatre-vingt"];
+function enLettres(n) {
+  if (n < 20) return UNITES[n];
+  const d = Math.floor(n / 10), u = n % 10;
+  if (d === 7 || d === 9) { const r = n - (d === 7 ? 60 : 80); return d === 7 && r === 11 ? "soixante et onze" : DIZ[d] + "-" + UNITES[r]; }
+  if (d === 8) return u ? "quatre-vingt-" + UNITES[u] : "quatre-vingts";
+  if (u === 0) return DIZ[d];
+  return u === 1 ? DIZ[d] + " et un" : DIZ[d] + "-" + UNITES[u];
+}
+function cubesHtml(d, u) {
+  const H = 12 / 222;
+  const bloc = (n, cols) => {
+    const rangs = Math.ceil(n / cols), h = rangs * 22 + 2;
+    let r = ""; for (let k = 0; k < n; k++) r += '<rect x="' + (1 + (k % cols) * 22) + '" y="' + (h - 21 - Math.floor(k / cols) * 22) + '" width="20" height="20" rx="3" fill="var(--c2)"/>';
+    return '<svg viewBox="0 0 ' + (cols * 22 + 2) + " " + h + '" style="height:' + (h * H).toFixed(2) + 'rem" aria-hidden="true">' + r + "</svg>";
+  };
+  let s = '<div class="cubes" role="img" aria-label="barres de dix et cubes">';
+  for (let i = 0; i < d; i++) s += bloc(10, 1);
+  if (u) s += '<span class="ecart"></span>' + bloc(u, 3);
+  return s + "</div>";
+}
+function genNombres(niv) {
+  if (niv === 0) {
+    const d = entre(1, 5), u = entre(0, 9), ok = 10 * d + u, ec = [10, -10, 1, -1];
+    if (u && u !== d) ec.push(10 * u + d - ok, 10 * u + d - ok);
+    return Object.assign({ type: "choix", cle: "c" + ok, enonce: cubesHtml(d, u) }, choixNombres(ok, ec));
+  }
+  if (niv === 1) {
+    const x = entre(2, 9); let y = entre(1, 9); if (y === x) y = x === 9 ? 1 : x + 1;
+    const o = melange([10 * x + y, 10 * y + x, 11 * x, 11 * y]), petit = rnd(2) === 0, ok = petit ? Math.min(...o) : Math.max(...o);
+    return { type: "choix", cle: "g" + (petit ? "p" : "g") + x + y, enonce: "", options: o.map(String), bonne: o.indexOf(ok),
+             consigne: petit ? "Touche le plus petit nombre." : "Touche le plus grand nombre." };
+  }
+  if (niv === 2) {
+    const a = entre(10, 99), k = rnd(4); let b;
+    if (k === 0) b = a; else if (k === 1) b = 10 * (a % 10) + Math.floor(a / 10); else b = a + tire([1, -1, 10, -10, 9, -9]);
+    if (b < 10 || b > 99 || (k !== 0 && b === a)) b = a < 90 ? a + 1 : a - 1;
+    return { type: "choix", cle: "s" + a + "-" + b, enonce: a + ' <span class="trou">?</span> ' + b, options: ["&lt;", "&gt;", "="],
+             noms: ["plus petit que", "plus grand que", "égal à"], bonne: a < b ? 0 : a > b ? 1 : 2 };
+  }
+  const ok = rnd(2) ? entre(70, 99) : entre(17, 69), d = Math.floor(ok / 10), u = ok % 10;
+  const ec = [10, -10, 1, -1]; if (u && u !== d) ec.push(10 * u + d - ok);
+  return Object.assign({ type: "choix", cle: "e" + ok, enonce: enLettres(ok), cls: "phrase" }, choixNombres(ok, ec));
+}
+
+/* ---------- Monnaie ---------- */
+const piece = (v, ext, int) => '<svg viewBox="0 0 46 46" role="img" aria-label="' + v + ' euro' + (v > 1 ? "s" : "") + '"><circle cx="23" cy="23" r="' + (v === 1 ? 17 : 21) + '" fill="' + ext + '"/><circle cx="23" cy="23" r="' + (v === 1 ? 12 : 15) + '" fill="' + int + '"/><text x="23" y="' + (v === 1 ? 28.5 : 29.5) + '" text-anchor="middle" font-size="' + (v === 1 ? 15 : 18) + '" font-weight="800" fill="#1b2550" font-family="Baloo 2,sans-serif">' + v + "</text></svg>";
+const billet = (v, c) => '<svg viewBox="0 0 80 46" role="img" aria-label="billet de ' + v + ' euros"><rect x="2" y="3" width="76" height="40" rx="4" fill="' + c + '"/><rect x="7" y="8" width="66" height="30" rx="3" fill="none" stroke="#1b2550" stroke-opacity=".25" stroke-width="2"/><text x="40" y="31" text-anchor="middle" font-size="21" font-weight="800" fill="#1b2550" font-family="Baloo 2,sans-serif">' + v + " €</text></svg>";
+const ARGENT = { 1: piece(1, "#c9a227", "#d7d9de"), 2: piece(2, "#d7d9de", "#c9a227"), 5: billet(5, "#b3bdb0"), 10: billet(10, "#e3958a"), 20: billet(20, "#8fb2e0") };
+const argentHtml = l => '<div class="argent">' + l.map(v => ARGENT[v]).join("") + "</div>";
+function decompose(total, vals) {
+  const out = []; let r = total;
+  while (r > 0) { const ok = vals.filter(v => v <= r), v = rnd(3) ? Math.max(...ok) : tire(ok); out.push(v); r -= v; }
+  return out.sort((a, b) => b - a);
+}
+const euros = o => { o.options = o.options.map(x => x + " €"); return o; };
+const ACHATS = [["🧸", "un ours en peluche"], ["🎈", "un ballon"], ["📕", "un livre"], ["🚂", "un petit train"], ["⚽", "un ballon de foot"], ["🍦", "une glace"], ["🎨", "une boîte de peinture"], ["🧩", "un puzzle"]];
+function genSous(niv) {
+  if (niv < 2) {
+    const total = niv === 0 ? entre(3, 10) : entre(8, 20), l = decompose(total, niv === 0 ? [1, 2] : [1, 2, 5, 10]);
+    return Object.assign({ type: "choix", cle: "a" + l.join("-"), enonce: argentHtml(niv === 0 ? l : melange(l)) }, euros(choixNombres(total, [1, -1, 2, -2, 5])));
+  }
+  if (niv === 2) {
+    const prix = entre(6, 19), it = tire(ACHATS), tot = [prix];
+    for (const d of melange([1, -1, 2, -2, 3, -3])) { if (tot.length >= 4) break; if (prix + d >= 3) tot.push(prix + d); }
+    const o = melange(tot);
+    return { type: "choix", cle: "b" + prix + it[0], enonce: '<div class="etiquette"><span>' + it[0] + "</span><span>" + prix + " €</span></div>",
+             rcls: "bourses large", options: o.map(v => argentHtml(decompose(v, [1, 2, 5, 10]))), bonne: o.indexOf(prix) };
+  }
+  const a = tire([10, 20]), prix = entre(2, a - 2), it = tire(ACHATS);
+  const t = "Tu as " + a + " €. Tu achètes " + it[1] + " à " + prix + " €. Combien d'euros te reste-t-il ?";
+  return Object.assign({ type: "choix", cle: "r" + a + "-" + prix, cls: "probleme", dire: t, enonce: argentHtml([a]) + "<span>" + t + "</span>" },
+                       euros(choixNombres(a - prix, [1, -1, 2, -2, 2 * prix])));
+}
+
+/* ---------- Heure ---------- */
+const hTxt = (h, m) => h + " h" + (m ? " " + m : "");
+const h12 = h => ((h - 1) % 12 + 12) % 12 + 1;
+const aig = (h, m) => [((h % 12) + m / 60) * 30, m * 6];
+function horloge(ah, am) {
+  const pt = (a, l) => { const r = (a - 90) * Math.PI / 180; return (60 + l * Math.cos(r)).toFixed(1) + " " + (60 + l * Math.sin(r)).toFixed(1); };
+  let s = '<svg class="horloge" viewBox="0 0 120 120" aria-hidden="true"><circle class="cadran" cx="60" cy="60" r="55"/><path class="trait" d="';
+  for (let k = 0; k < 12; k++) s += "M" + pt(k * 30, 50) + "L" + pt(k * 30, 54);
+  s += '"/>';
+  for (let k = 1; k <= 12; k++) { const r = (k * 30 - 90) * Math.PI / 180; s += '<text class="chiffre" x="' + (60 + 41 * Math.cos(r)).toFixed(1) + '" y="' + (60 + 41 * Math.sin(r) + 4.5).toFixed(1) + '" text-anchor="middle">' + k + "</text>"; }
+  return s + '<path class="pm" d="M60 60L' + pt(am, 44) + '"/><path class="ph" d="M60 60L' + pt(ah, 27) + '"/><circle cx="60" cy="60" r="4" fill="var(--ink)"/></svg>';
+}
+function genHeure(niv) {
+  const h = entre(1, 12), m = niv === 0 ? 0 : tire([0, 30, 30]);
+  const hasard = () => hTxt(entre(1, 12), niv === 0 ? 0 : tire([0, 30]));
+  if (niv < 2) {
+    const cands = m ? [hTxt(h12(h + 1), 30), hTxt(6, (h * 5 + 5) % 60), hTxt(h, 0), hTxt(h12(h - 1), 30)]
+                    : [hTxt(h12(h + 1), 0), hTxt(12, (h * 5) % 60), hTxt(h12(h + 6), 0), hTxt(h12(h - 1), 0)];
+    return Object.assign({ type: "choix", cle: "h" + h + "-" + m, enonce: horloge(...aig(h, m)), rcls: "ecrit" }, optsTextes(hTxt(h, m), cands, hasard));
+  }
+  if (niv === 2) {
+    const ok = aig(h, m), opts = [ok];
+    for (const c of [[ok[1], ok[0]], aig(h12(h + 1), m), aig(h, m ? 0 : 30), aig(h12(h - 1), m), aig(h12(h + 6), m)]) {
+      if (opts.length >= 4) break;
+      if (!opts.some(x => Math.abs(x[0] - c[0]) < 1 && Math.abs(x[1] - c[1]) < 1)) opts.push(c);
+    }
+    const o = melange(opts);
+    return { type: "choix", cle: "H" + h + "-" + m, enonce: hTxt(h, m), cls: "mot", rcls: "horloges", options: o.map(a => horloge(a[0], a[1])), bonne: o.indexOf(ok) };
+  }
+  const d = tire([1, 2, 3]), avant = rnd(3) === 0, r = h12(avant ? h - d : h + d), mots = ["une heure", "deux heures", "trois heures"][d - 1];
+  const cands = [hTxt(h12(avant ? h + d : h - d), m), hTxt(h12(r + 1), m), hTxt(h12(r - 1), m), hTxt(h, m)];
+  return Object.assign({ type: "choix", cle: "D" + h + "-" + m + "-" + d + avant, enonce: horloge(...aig(h, m)), rcls: "ecrit",
+    consigne: avant ? "Quelle heure était-il il y a " + mots + " ?" : "Quelle heure sera-t-il dans " + mots + " ?" }, optsTextes(hTxt(r, m), cands, hasard));
+}
+
+/* ---------- Sons ---------- */
+const SONS = [
+  [["l_pin", "a", "🐰"], ["v_lo", "é", "🚲"], ["r_bot", "o", "🤖"], ["t_mate", "o", "🍅"], ["l_ne", "u", "🌙"], ["f_sée", "u", "🚀"],
+   ["p_mme", "o", "🍎"], ["l_vre", "i", "📕"], ["c_rotte", "a", "🥕"], ["b_nane", "a", "🍌"], ["t_rtue", "o", "🐢"], ["_vion", "a", "✈️"],
+   ["l_t", "i", "🛏️"], ["r_be", "o", "👗"], ["k_wi", "i", "🥝"], ["b_s", "u", "🚌"], ["m_lon", "e", "🍈"], ["c_rise", "e", "🍒"]],
+  [["m_ton", "ou", "🐑"], ["p_sson", "oi", "🐟"], ["lap_", "in", "🐰"], ["ball_", "on", "🎈"], ["v_ture", "oi", "🚗"], ["p_le", "ou", "🐔"],
+   ["s_ris", "ou", "🐭"], ["_seau", "oi", "🐦"], ["dauph_", "in", "🐬"], ["_at", "ch", "🐱"], ["éléph_t", "an", "🐘"], ["li_", "on", "🦁"],
+   ["citr_", "on", "🍋"], ["or_ge", "an", "🍊"], ["tamb_r", "ou", "🥁"], ["_apeau", "ch", "🎩"], ["va_e", "ch", "🐮"], ["sap_", "in", "🎄"], ["drag_", "on", "🐉"]],
+  [["m_son", "ai", "🏠"], ["fr_se", "ai", "🍓"], ["bat_", "eau", "⛵"], ["chap_", "eau", "🎩"], ["gât_", "eau", "🎂"], ["cad_", "eau", "🎁"],
+   ["dinos_re", "au", "🦕"], ["ch_ssure", "au", "👟"], ["s_terelle", "au", "🦗"], ["champi_on", "gn", "🍄"], ["monta_e", "gn", "🏔️"], ["arai_ée", "gn", "🕷️"],
+   ["f_ille", "eu", "🍁"], ["f_", "eu", "🔥"], ["fl_r", "eu", "🌸"], ["pap_on", "ill", "🦋"]]
+];
+const GRAPHEMES = [["a", "e", "i", "o", "u", "é"], ["ou", "on", "an", "oi", "in", "ch"], ["ai", "eau", "au", "gn", "eu", "ill", "oin", "ou"]];
+const PHRASES_CP = ["Le chat dort sur le lit.", "Mariya lit un livre.", "La vache mange de l'herbe.", "Papa conduit la voiture.", "Le lapin aime les carottes.",
+  "Adam joue au ballon.", "Sirine dessine une fleur.", "Le soleil brille dans le ciel.", "La tortue marche lentement.", "Maman prépare un gâteau.",
+  "Le poisson nage dans l'eau.", "Yassin mange une pomme.", "Il pleut sur la maison.", "La lune brille la nuit.", "Le train roule très vite."];
+function genSons(niv) {
+  if (niv < 3) {
+    const [m, rep, img] = tire(SONS[niv]);
+    const o = melange([rep].concat(melange(GRAPHEMES[niv].filter(x => x !== rep)).slice(0, 3)));
+    return { type: "choix", cle: "o" + m, cls: "image", rcls: "ecrit", options: o, bonne: o.indexOf(rep),
+             enonce: img + '<div class="mot-trou">' + m.replace("_", '<span class="blanc">?</span>') + "</div>" };
+  }
+  const ph = tire(PHRASES_CP), mots = ph.split(" ");
+  let t = melange(mots); for (let i = 0; i < 10 && t.join(" ") === ph; i++) t = melange(mots);
+  return { type: "phrase", cle: "q" + ph, mots, tuiles: t };
+}
+
+/* ---------- Problèmes ---------- */
+const ENFANTS = [["Mariya", "elle"], ["Adam", "il"], ["Sirine", "elle"], ["Yassin", "il"]];
+const de = o => (/^[aeiouéh]/.test(o) ? "d'" : "de ") + o;
+const CHOSES = ["billes", "bonbons", "images", "crayons", "cartes", "perles", "coquillages", "autocollants"];
+function genPb(niv) {
+  const [[n, p], [n2, p2]] = melange(ENFANTS), o = tire(CHOSES), ec = [1, -1, 2, -2];
+  let t, ok;
+  if (niv === 0) {
+    const a = entre(2, 7), b = entre(1, 10 - a); ok = a + b; ec.push(-2 * b);
+    t = rnd(2) ? n + " a " + a + " " + o + ". " + tire(["Papa", "Maman", n2]) + " lui en donne " + b + ". Combien " + de(o) + " a-t-" + p + " maintenant ?"
+               : "Dans la boîte, il y a " + a + " " + o + ". On en ajoute " + b + ". Combien y en a-t-il en tout ?";
+  } else if (niv === 1) {
+    const a = entre(8, 20), b = entre(2, a - 2); ok = a - b; ec.push(2 * b);
+    t = [n + " a " + a + " " + o + ". " + Maj(p) + " en donne " + b + " à " + n2 + ". Combien lui en reste-t-il ?",
+         "Il y a " + a + " oiseaux sur l'arbre. " + b + " oiseaux s'envolent. Combien en reste-t-il sur l'arbre ?",
+         n + " a " + a + " " + o + ". " + Maj(p) + " en perd " + b + ". Combien en a-t-" + p + " maintenant ?"][rnd(3)];
+  } else if (niv === 2) {
+    const a = entre(4, 15), c = a + entre(3, 12); ok = c - a; ec.push(a + c - ok);
+    t = [n + " a " + a + " " + o + ". " + n2 + " en a " + c + ". Combien " + n2 + " en a-t-" + p2 + " de plus que " + n + " ?",
+         "Il faut " + c + " chaises pour la fête. Il y en a déjà " + a + ". Combien de chaises faut-il encore apporter ?",
+         n + " a " + a + " " + o + ". Combien lui en manque-t-il pour en avoir " + c + " ?"][rnd(3)];
+  } else {
+    const k = rnd(4);
+    if (k === 0) { const b = entre(2, 4), g = tire([2, 5, 10]); ok = b * g; ec.push(b + g - ok); t = "Il y a " + b + " boîtes. Dans chaque boîte, il y a " + g + " " + o + ". Combien y a-t-il " + de(o) + " en tout ?"; }
+    else if (k === 1) { const a = entre(5, 12), b = entre(2, 6), c = entre(2, Math.min(9, a + b - 1)); ok = a + b - c; ec.push(2 * c, -2 * b); t = n + " a " + a + " " + o + ". " + Maj(p) + " en gagne " + b + ", puis " + p + " en perd " + c + ". Combien en a-t-" + p + " maintenant ?"; }
+    else if (k === 2) { const a = tire([10, 15, 20]), b = entre(2, 6), c = entre(2, Math.min(6, a - b - 1)); ok = a - b - c; ec.push(c, b); t = n + " a " + a + " €. " + Maj(p) + " achète un livre à " + b + " € et un ballon à " + c + " €. Combien d'euros lui reste-t-il ?"; }
+    else { const m = entre(3, 10); ok = m; ec.push(m); t = n + " et " + n2 + " se partagent " + 2 * m + " " + o + ". Ils en ont autant l'un que l'autre. Combien chacun en a-t-il ?"; }
+  }
+  return Object.assign({ type: "choix", cle: t, enonce: t, cls: "probleme", dire: t }, choixNombres(ok, ec));
+}
+
+const ICONES = {
+  nombres: '<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="var(--c2)"><rect x="5" y="4" width="8" height="32" rx="2"/><rect x="16" y="4" width="8" height="32" rx="2"/><rect x="28" y="28" width="8" height="8" rx="2"/></g></svg>',
+  sous: '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="var(--c4)"/><circle cx="20" cy="20" r="11" fill="none" stroke="var(--surface)" stroke-width="2.5"/><text x="20" y="25.5" text-anchor="middle" font-size="15" font-weight="800" fill="var(--surface)" font-family="Baloo 2,sans-serif">€</text></svg>',
+  heure: '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="var(--c5)" stroke-width="4"/><path d="M20 20V10M20 20h7" stroke="var(--c5)" stroke-width="4" stroke-linecap="round"/></svg>',
+  sons: '<svg viewBox="0 0 40 40" aria-hidden="true"><text x="20" y="28" text-anchor="middle" font-size="22" font-weight="700" fill="var(--c3)" font-family="Andika,sans-serif">ou</text></svg>',
+  pb: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="5" width="28" height="30" rx="5" fill="var(--c1)"/><text x="20" y="27.5" text-anchor="middle" font-size="19" font-weight="800" fill="var(--surface)" font-family="Baloo 2,sans-serif">?</text></svg>'
+};
+
+/* ---------- Catalogue ---------- */
+const JEUX = [
+  { id: "calc", nom: "Calcul", phrase: "Additions, soustractions et nombres cachés", c: 1, f: 0, n: () => 8, gen: genCalcul,
+    consignes: ["Calcule, puis touche la bonne réponse.", "Calcule, puis touche la bonne réponse.", "Trouve le nombre caché.", "Calcule. Attention, les nombres sont grands."] },
+  { id: "suites", nom: "Suites", phrase: "Trouve ce qui manque dans la suite", c: 2, f: 1, n: () => 8, gen: genSuites,
+    consignes: ["Regarde bien la suite. Qu'est-ce qui vient après ?", "Regarde les nombres. Quel nombre vient après ?", "Cherche la règle de la suite, puis trouve ce qui vient après.", "Cherche la règle, puis trouve le nombre qui manque."] },
+  { id: "mem", nom: "Mémoire", phrase: "Retiens les cases qui s'allument", c: 5, f: 4, n: () => 6, gen: genMemoire,
+    consignes: ["Regarde les cases jaunes. Quand elles s'éteignent, touche-les.", "Regarde les cases jaunes. Quand elles s'éteignent, touche-les.", "Regarde les cases jaunes. Quand elles s'éteignent, touche-les.", "Les cases s'allument une par une. Touche-les dans le même ordre."] },
+  { id: "mots", nom: "Mots", phrase: "Syllabes, mots et phrases à lire", c: 3, f: 2, n: niv => niv === 2 ? 6 : 8, gen: genMots,
+    consignes: ["Par quelle syllabe commence le mot ?", "Lis les mots. Touche celui qui va avec l'image.", "Touche les lettres dans l'ordre pour écrire le mot.", "Lis la phrase, puis touche la bonne image."] },
+  { id: "grille", nom: "Grilles", phrase: "Chaque forme une seule fois par ligne", c: 4, f: 3, n: () => 3, gen: genGrille,
+    consignes: ["Dans chaque ligne et dans chaque colonne, il faut les trois formes, une seule fois chacune.", "Dans chaque ligne et dans chaque colonne, il faut les trois formes, une seule fois chacune.", "Dans chaque ligne, chaque colonne et chaque carré, il faut les quatre formes, une seule fois chacune.", "Dans chaque ligne, chaque colonne et chaque carré, il faut les quatre formes, une seule fois chacune."] },
+  { id: "nombres", groupe: "cp", nom: "Nombres", phrase: "Dizaines, unités et grands nombres", c: 2, n: () => 8, gen: genNombres,
+    consignes: ["Une barre, c'est dix cubes. Combien y a-t-il de cubes en tout ?", "Touche le plus grand nombre.", "Choisis le bon signe : plus petit que, plus grand que, ou égal.", "Lis le nombre écrit en lettres, puis touche-le en chiffres."] },
+  { id: "sous", groupe: "cp", nom: "Monnaie", phrase: "Pièces, billets et petits achats", c: 4, n: () => 8, gen: genSous,
+    consignes: ["Compte l'argent. Combien y a-t-il d'euros ?", "Compte l'argent. Commence par les billets.", "Quel porte-monnaie contient juste le prix ?", "Lis l'histoire, puis calcule ce qui reste."] },
+  { id: "heure", groupe: "cp", nom: "Heure", phrase: "Lis l'heure sur l'horloge", c: 5, n: () => 8, gen: genHeure,
+    consignes: ["Quelle heure est-il ? La petite aiguille montre les heures.", "Quelle heure est-il ? Regarde bien la grande aiguille.", "Lis l'heure, puis touche la bonne horloge.", "Quelle heure sera-t-il ?"] },
+  { id: "sons", groupe: "cp", nom: "Sons", phrase: "Lettres, sons et phrases en désordre", c: 3, n: niv => niv === 3 ? 6 : 8, gen: genSons,
+    consignes: ["Quelle lettre manque dans le mot ?", "Quel son manque dans le mot ?", "Quel son manque ? Attention, ils sont plus difficiles.", "Remets les mots dans l'ordre pour écrire la phrase."] },
+  { id: "pb", groupe: "cp", nom: "Problèmes", phrase: "Petites histoires à calculer", c: 1, n: () => 8, gen: genPb,
+    consignes: ["Lis le problème, puis touche la bonne réponse.", "Lis le problème, puis touche la bonne réponse.", "Lis le problème, puis touche la bonne réponse.", "Lis le problème, puis touche la bonne réponse."] }
+];
+const MAX = JEUX.length * 4;
+const seuilPour = total => total === 3 ? 2 : Math.ceil(total * 0.75);
+
+if (typeof document !== "undefined") (function () {
+  const vue = document.getElementById("vue");
+  const CLE = "etoiles-mariya";
+  const etoiles = {};
+  JEUX.forEach(j => etoiles[j.id] = [0, 0, 0, 0]);
+  try {
+    const s = JSON.parse(localStorage.getItem(CLE) || "null");
+    if (s) JEUX.forEach(j => { if (Array.isArray(s[j.id])) etoiles[j.id] = [0, 1, 2, 3].map(i => s[j.id][i] ? 1 : 0); });
+  } catch (e) {}
+  const sauver = () => { try { localStorage.setItem(CLE, JSON.stringify(etoiles)); } catch (e) {} };
+
+  /* son et voix */
+  let ctx = null, sonActif = true;
+  function note(f, t0, d, type, vol) {
+    if (!sonActif) return;
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === "suspended") ctx.resume();
+      const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + t0;
+      o.type = type || "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol || 0.12, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+      o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + d + 0.05);
+    } catch (e) {}
+  }
+  const son = {
+    ok() { note(660, 0, 0.15); note(880, 0.12, 0.25); },
+    non() { note(196, 0, 0.3, "triangle"); },
+    bip(k) { note(440 + 55 * (k % 8), 0, 0.15); },
+    etoile() { [523, 659, 784, 1047].forEach((f, i) => note(f, i * 0.12, 0.35)); }
+  };
+  const voixOk = "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
+  function dire(t) {
+    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = "fr-FR"; u.rate = 0.9; speechSynthesis.speak(u); } catch (e) {}
+  }
+  const bSon = document.getElementById("son");
+  bSon.onclick = () => { sonActif = !sonActif; bSon.textContent = "Son : " + (sonActif ? "oui" : "non"); bSon.setAttribute("aria-pressed", sonActif); };
+
+  /* ---------- accueil ---------- */
+  function constellation(total) {
+    const rangs = Math.ceil(MAX / 20), pts = [];
+    for (let i = 0; i < MAX; i++) pts.push([22 + (i % 20) * 29.3, 62 + Math.floor(i / 20) * 96 + 30 * Math.sin(i * 0.95) + (i % 3) * 7]);
+    let s = '<svg viewBox="0 0 600 ' + (124 + (rangs - 1) * 96) + '" role="img" aria-label="' + total + " étoiles allumées sur " + MAX + '">';
+    for (let r = 0; r < rangs; r++) s += '<polyline class="fil" points="' + pts.slice(r * 20, r * 20 + 20).map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ") + '"/>';
+    pts.forEach((p, i) => { s += i < total ? '<polygon class="allumee" points="' + ptsEtoile(p[0], p[1], 12, 5.2) + '"/>' : '<circle class="eteinte" cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="4.5"/>'; });
+    return s + "</svg>";
+  }
+  let partie = null;
+  const rangHtml = j =>
+    '<article class="rang" style="--jc:var(--c' + j.c + ')"><div class="qui"><span class="picto">' + (ICONES[j.id] || forme(j.f, j.c - 1)) + "</span><div><h2>" + j.nom + "</h2><p>" + j.phrase + '</p></div></div><div class="niveaux">' +
+    [0, 1, 2, 3].map(n => '<button class="niv' + (etoiles[j.id][n] ? " gagne" : "") + '" data-j="' + j.id + '" data-n="' + n + '" aria-label="' + j.nom + ", niveau " + (n + 1) + (etoiles[j.id][n] ? ", étoile gagnée" : "") + '">' + (n + 1) + "</button>").join("") +
+    "</div></article>";
+  function accueil() {
+    partie = null;
+    const total = JEUX.reduce((s, j) => s + etoiles[j.id].filter(Boolean).length, 0);
+    vue.innerHTML =
+      '<section class="ciel">' + constellation(total) + '<p class="compte"><b>' + total + "</b> " + (total > 1 ? "étoiles allumées" : "étoile allumée") + " sur " + MAX + "</p></section>" +
+      '<div class="jeux"><h2 class="groupe">Nouveau : les jeux du CP</h2>' + JEUX.filter(j => j.groupe === "cp").map(rangHtml).join("") +
+      '<h2 class="groupe">Les premiers jeux</h2>' + JEUX.filter(j => !j.groupe).map(rangHtml).join("") + "</div>" +
+      '<details class="parents"><summary>Pour les parents</summary>' +
+      "<p>Chaque jeu a quatre niveaux, tous ouverts dès le départ. Une étoile s'allume quand les trois quarts des questions sont réussies du premier coup (deux grilles sur trois pour les Grilles).</p>" +
+      "<p><b>Les jeux du CP</b> suivent le programme de CP, du début de l'année (niveau 1) à la fin (niveau 4), et le dépassent un peu au niveau 4 de l'Heure. Le bouton Écouter y lit aussi l'énoncé des problèmes et des achats : on y apprend à calculer, pas à lire.</p>" +
+      "<p><b>Nombres.</b> 1 : compter des barres de dix et des cubes. 2 : trouver le plus grand ou le plus petit nombre. 3 : les signes plus petit que, plus grand que, égal. 4 : lire un nombre écrit en lettres, jusqu'à quatre-vingt-dix-neuf.</p>" +
+      "<p><b>Monnaie.</b> 1 : pièces de 1 et 2 euros, jusqu'à 10 euros. 2 : avec des billets de 5 et 10 euros, jusqu'à 20 euros. 3 : trouver le porte-monnaie qui paie juste le prix. 4 : calculer ce qui reste après un achat.</p>" +
+      "<p><b>Heure.</b> 1 : heures pleines. 2 : heures et demies. 3 : toucher l'horloge qui montre l'heure écrite. 4 : quelle heure sera-t-il dans une, deux ou trois heures, ou quelle heure était-il.</p>" +
+      "<p><b>Sons.</b> 1 : la voyelle qui manque. 2 : les sons ou, on, an, oi, in, ch. 3 : ai, eau, au, gn, eu, ill. 4 : remettre les mots d'une phrase dans l'ordre.</p>" +
+      "<p><b>Problèmes.</b> 1 : ajouter, jusqu'à 10. 2 : retirer, jusqu'à 20. 3 : trouver un écart ou ce qui manque. 4 : problèmes en deux étapes, boîtes et partages.</p>" +
+      "<p><b>Les premiers jeux</b> : le niveau 1 correspond à peu près à une fin de grande section, le niveau 2 au CP, les niveaux 3 et 4 vont plus loin.</p>" +
+      "<p><b>Calcul.</b> 1 : additions et soustractions jusqu'à 10. 2 : jusqu'à 20, avec passage de la dizaine. 3 : nombre caché (7 + ? = 12). 4 : dizaines, doubles et sommes de trois nombres, jusqu'à 100.</p>" +
+      "<p><b>Suites.</b> 1 : motifs de formes. 2 : compter de 2 en 2, de 5 en 5, de 10 en 10, à reculons. 3 : suites qui accélèrent, doubles, forme et couleur qui changent en même temps. 4 : nombre manquant au milieu, deux suites entremêlées.</p>" +
+      "<p><b>Mémoire.</b> 1 : 3 à 4 cases sur 9. 2 : 4 à 6 cases sur 16. 3 : 6 à 8 cases sur 16. 4 : 4 à 6 cases à refaire dans l'ordre.</p>" +
+      "<p><b>Mots.</b> 1 : première syllabe du mot. 2 : choisir le bon mot parmi des mots qui se ressemblent. 3 : écrire le mot lettre par lettre. 4 : lire une phrase et la comprendre. Le bouton Écouter lit la consigne, jamais les mots à lire.</p>" +
+      "<p><b>Grilles.</b> Un sudoku de formes. 1 et 2 : grille de 3 sur 3 avec 3 puis 5 cases vides. 3 et 4 : grille de 4 sur 4 avec 6 puis 9 cases vides.</p>" +
+      "<p>Les étoiles sont gardées sur cet appareil seulement.</p>" +
+      '<p class="bas"><button class="btn discret" id="zero">Éteindre toutes les étoiles</button></p></details>';
+    vue.querySelectorAll(".niv").forEach(b => b.onclick = () => lancer(b.dataset.j, +b.dataset.n));
+    const z = document.getElementById("zero");
+    z.onclick = () => {
+      if (z.dataset.sur) { JEUX.forEach(j => etoiles[j.id] = [0, 0, 0, 0]); sauver(); accueil(); }
+      else { z.dataset.sur = "1"; z.textContent = "Oui, tout éteindre"; }
+    };
+  }
+
+  /* ---------- partie ---------- */
+  function lancer(id, niv) {
+    const jeu = JEUX.find(j => j.id === id);
+    partie = { jeu, niv, i: 0, bons: 0, res: [], vu: new Set(), total: jeu.n(niv) };
+    suivante();
+    window.scrollTo(0, 0);
+  }
+  function suivante() {
+    const p = partie;
+    if (p.i >= p.total) return fin();
+    let q;
+    for (let t = 0; t < 40; t++) { q = p.jeu.gen(p.niv, p.i); if (!p.vu.has(q.cle)) break; }
+    p.vu.add(q.cle); p.q = q;
+    afficher();
+  }
+  const pasHtml = p => Array.from({ length: p.total }, (_, k) => '<i class="' + (k < p.res.length ? (p.res[k] ? "oui" : "raté") : k === p.i ? "ici" : "") + '"></i>').join("");
+  function afficher() {
+    const p = partie, j = p.jeu, q = p.q, consigne = q.consigne || j.consignes[p.niv];
+    vue.innerHTML =
+      '<section class="jeu" style="--jc:var(--c' + j.c + ')"><div class="barre"><button class="btn discret" id="retour">Accueil</button><span class="ou">' + j.nom + ", niveau " + (p.niv + 1) + "</span>" +
+      (voixOk ? '<button class="btn discret" id="ecoute">Écouter</button>' : "<span></span>") + "</div>" +
+      '<div class="pas">' + pasHtml(p) + '</div><p class="consigne">' + consigne + '</p><div id="zone"></div></section>';
+    document.getElementById("retour").onclick = () => { try { speechSynthesis.cancel(); } catch (e) {} accueil(); };
+    const e = document.getElementById("ecoute"); if (e) e.onclick = () => dire(q.dire ? consigne + " " + q.dire : consigne);
+    const zone = document.getElementById("zone");
+    ({ choix: rChoix, memoire: rMemoire, lettres: rLettres, grille: rGrille, phrase: rPhrase })[q.type](q, zone);
+  }
+  function termine(premierCoup, delai) {
+    const p = partie; if (!p) return;
+    if (premierCoup) p.bons++;
+    p.res.push(!!premierCoup); p.i++;
+    const pas = vue.querySelector(".pas"); if (pas) pas.innerHTML = pasHtml(p);
+    setTimeout(() => { if (partie === p) suivante(); }, delai || 900);
+  }
+  const vivant = q => partie && partie.q === q;
+
+  function rChoix(q, zone) {
+    zone.innerHTML = (q.enonce ? '<div class="enonce ' + (q.cls || "") + '">' + q.enonce + "</div>" : "") + '<div class="reponses ' + (q.rcls || "") + '">' +
+      q.options.map((o, i) => '<button class="rep" data-i="' + i + '"' + (q.noms ? ' aria-label="' + q.noms[i] + '"' : "") + ">" + o + "</button>").join("") + "</div>";
+    let erreurs = 0, fini = false;
+    zone.querySelectorAll(".rep").forEach(b => b.onclick = () => {
+      if (fini || b.disabled) return;
+      if (+b.dataset.i === q.bonne) { fini = true; b.classList.add("juste"); son.ok(); termine(erreurs === 0); }
+      else {
+        erreurs++; b.classList.add("faux"); b.disabled = true; son.non();
+        if (erreurs >= 2) { fini = true; zone.querySelector('.rep[data-i="' + q.bonne + '"]').classList.add("juste"); termine(false, 1800); }
+      }
+    });
+  }
+
+  function rMemoire(q, zone) {
+    const N = q.cote;
+    zone.innerHTML = '<p class="etat">Regarde bien</p><div class="grille-m" style="--n:' + N + '">' +
+      Array.from({ length: N * N }, (_, i) => '<button class="case" data-i="' + i + '" disabled aria-label="case ' + (i + 1) + '"></button>').join("") + "</div>";
+    const cases = [...zone.querySelectorAll(".case")], etat = zone.querySelector(".etat");
+    let fini = false, trouve = 0;
+    const aToi = () => {
+      if (!vivant(q)) return;
+      cases.forEach(c => { c.classList.remove("allume"); c.disabled = false; });
+      etat.textContent = q.ordre ? "À toi, dans le même ordre" : "À toi";
+    };
+    if (q.ordre) {
+      q.cibles.forEach((c, k) => setTimeout(() => {
+        if (!vivant(q)) return;
+        cases.forEach(x => x.classList.remove("allume")); cases[c].classList.add("allume"); son.bip(k);
+      }, 600 + k * 800));
+      setTimeout(aToi, 600 + q.cibles.length * 800);
+    } else {
+      setTimeout(() => { if (vivant(q)) q.cibles.forEach(c => cases[c].classList.add("allume")); }, 500);
+      setTimeout(aToi, 500 + q.duree);
+    }
+    cases.forEach(c => c.onclick = () => {
+      if (fini || c.disabled) return;
+      const i = +c.dataset.i;
+      const bon = q.ordre ? q.cibles[trouve] === i : q.cibles.includes(i);
+      if (bon) {
+        c.classList.add("trouve"); trouve++; son.bip(trouve);
+        if (q.ordre) setTimeout(() => c.classList.remove("trouve"), 300); else c.disabled = true;
+        if (trouve === q.cibles.length) { fini = true; etat.textContent = "Bravo"; son.ok(); termine(true, 1100); }
+      } else {
+        fini = true; c.classList.add("rate"); son.non();
+        q.cibles.forEach(x => cases[x].classList.add("allume"));
+        etat.textContent = "Voici les bonnes cases";
+        termine(false, 2200);
+      }
+    });
+  }
+
+  function rLettres(q, zone) {
+    const L = [...q.mot];
+    zone.innerHTML = '<div class="enonce image">' + q.image + '</div><div class="slots" aria-label="mot à écrire">' + L.map(() => '<span class="slot"></span>').join("") +
+      '</div><div class="tuiles">' + q.tuiles.map(c => '<button class="tuile" data-c="' + c + '">' + c + "</button>").join("") + "</div>";
+    const slots = zone.querySelectorAll(".slot");
+    let pos = 0, err = 0;
+    zone.querySelectorAll(".tuile").forEach(b => b.onclick = () => {
+      if (b.disabled || pos >= L.length) return;
+      if (b.dataset.c === L[pos]) {
+        slots[pos].textContent = L[pos]; b.classList.add("prise"); b.disabled = true; pos++; son.bip(pos);
+        if (pos === L.length) { son.ok(); termine(err === 0, 1300); }
+      } else { err++; son.non(); b.classList.remove("faux"); void b.offsetWidth; b.classList.add("faux"); }
+    });
+  }
+
+  function rPhrase(q, zone) {
+    zone.innerHTML = '<div class="phrase-bati" aria-live="polite"></div><div class="tuiles">' +
+      q.tuiles.map((m, i) => '<button class="tuile mot" data-i="' + i + '">' + m + "</button>").join("") + "</div>";
+    const bati = zone.querySelector(".phrase-bati");
+    let pos = 0, err = 0;
+    zone.querySelectorAll(".tuile").forEach(b => b.onclick = () => {
+      if (b.disabled || pos >= q.mots.length) return;
+      if (q.tuiles[+b.dataset.i] === q.mots[pos]) {
+        const s = document.createElement("span"); s.textContent = q.mots[pos]; bati.appendChild(s);
+        b.classList.add("prise"); b.disabled = true; pos++; son.bip(pos);
+        if (pos === q.mots.length) { son.ok(); termine(err === 0, 1500); }
+      } else { err++; son.non(); b.classList.remove("faux"); void b.offsetWidth; b.classList.add("faux"); }
+    });
+  }
+
+  function rGrille(q, zone) {
+    const N = q.n, g = q.grille.slice();
+    zone.innerHTML = '<div class="sudoku" style="--n:' + N + '">' + g.map((v, i) => {
+      const r = Math.floor(i / N), c = i % N, b1 = N === 4 && ((r >> 1) + (c >> 1)) % 2 === 1 ? " b1" : "";
+      return v < 0 ? '<button class="sc vide' + b1 + '" data-i="' + i + '" aria-label="case vide, ligne ' + (r + 1) + ", colonne " + (c + 1) + '"></button>'
+                   : '<div class="sc' + b1 + '" role="img" aria-label="' + NOMS_FORMES[v] + '">' + forme(v) + "</div>";
+    }).join("") + '</div><div class="palette">' + Array.from({ length: N }, (_, v) => '<button class="pal" data-v="' + v + '" aria-label="' + NOMS_FORMES[v] + '">' + forme(v) + "</button>").join("") + "</div>";
+    let choisi = null, err = 0, fini = false;
+    const vides = () => [...zone.querySelectorAll(".sc.vide")];
+    const choisir = el => { if (choisi) choisi.classList.remove("choisi"); choisi = el; if (el) el.classList.add("choisi"); };
+    vides().forEach(el => el.onclick = () => { if (!fini && el.classList.contains("vide")) choisir(el); });
+    choisir(vides()[0]);
+    zone.querySelectorAll(".pal").forEach(b => b.onclick = () => {
+      if (fini || !choisi) return;
+      const i = +choisi.dataset.i, v = +b.dataset.v;
+      if (q.sol[i] === v) {
+        choisi.innerHTML = forme(v); choisi.classList.remove("vide", "choisi"); choisi.disabled = true; choisi.setAttribute("aria-label", NOMS_FORMES[v]);
+        choisi = null; son.bip(v);
+        const reste = vides();
+        if (reste.length) choisir(reste[0]); else { fini = true; son.ok(); termine(err === 0, 1500); }
+      } else { err++; son.non(); const c = choisi; c.classList.remove("faux"); void c.offsetWidth; c.classList.add("faux"); }
+    });
+  }
+
+  /* ---------- fin ---------- */
+  function fin() {
+    const p = partie, seuil = seuilPour(p.total), gagne = p.bons >= seuil, deja = etoiles[p.jeu.id][p.niv];
+    if (gagne) { etoiles[p.jeu.id][p.niv] = 1; sauver(); son.etoile(); }
+    const titre = gagne ? (deja ? "Bravo Mariya, encore réussi !" : "Bravo Mariya, tu allumes une étoile !") : "Presque ! Encore un essai ?";
+    const detail = p.bons + " sur " + p.total + " du premier coup." + (gagne ? "" : " Il en faut " + seuil + " pour allumer l'étoile.");
+    vue.innerHTML = '<section class="fin" style="--jc:var(--c' + p.jeu.c + ')"><svg viewBox="0 0 100 100" aria-hidden="true"><polygon class="' + (gagne ? "gagnee" : "manquee") + '" points="' + ptsEtoile(50, 53, 44, 19) + '"/></svg>' +
+      "<h2>" + titre + "</h2><p>" + detail + '</p><div class="suite-boutons">' +
+      (gagne && p.niv < 3 ? '<button class="btn plein" id="plus">Niveau ' + (p.niv + 2) + "</button>" : "") +
+      '<button class="btn' + (gagne && p.niv < 3 ? "" : " plein") + '" id="encore">Rejouer</button><button class="btn" id="maison">Accueil</button></div></section>';
+    const plus = document.getElementById("plus"); if (plus) plus.onclick = () => lancer(p.jeu.id, p.niv + 1);
+    document.getElementById("encore").onclick = () => lancer(p.jeu.id, p.niv);
+    document.getElementById("maison").onclick = accueil;
+  }
+
+  accueil();
+})();
+</script>
+
+</body>
+</html>
