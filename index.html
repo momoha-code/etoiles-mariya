@@ -223,7 +223,7 @@ h1{font-family:var(--f-titre); font-weight:800; font-size:clamp(1.7rem,6vw,2.5re
 .cache{border:0; padding:0; background:var(--c5); border-radius:.4rem; font-family:var(--f-titre); font-weight:800; font-size:1.6rem; color:var(--gold)}
 .cache.ouvert{visibility:hidden}
 .minis{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem}
-@media (min-width:40rem){ .minis{grid-template-columns:repeat(4,minmax(0,1fr))} }
+@media (min-width:40rem){ .minis{grid-template-columns:repeat(3,minmax(0,1fr))} }
 .mini-carte{position:relative; display:grid; justify-items:center; gap:.35rem; padding:.9rem .6rem; border-radius:1.1rem; border:3px solid var(--gold); background:var(--surface); color:var(--ink); text-align:center}
 .mini-carte img{width:4.6rem; height:4.6rem; border-radius:50%; object-fit:cover; border:3px solid var(--gold)}
 .mini-carte b{font-family:var(--f-titre); font-weight:800; font-size:1.15rem; line-height:1.15}
@@ -798,6 +798,10 @@ function genVoyages(niv, i) {
 
 /* ---------- Mini-jeux : se débloquent avec les étoiles ---------- */
 const MINIS = [
+  { id: "ballons", nom: "Les ballons de Maman", qui: "Maman", c: 1, seuil: 2, phrase: "Éclate les ballons de la famille",
+    regle: "Touche les ballons pour les éclater. Le ballon étoile vaut 3 points. Attention, le ballon brocoli fait perdre un point !" },
+  { id: "vol", nom: "Papa s'envole", qui: "Papa", c: 4, seuil: 6, phrase: "Fais voler Papa jusqu'aux étoiles",
+    regle: "Touche l'écran pour faire monter Papa. Attrape les étoiles et évite les nuages d'orage. En bas, il rebondit sur le trampoline !" },
   { id: "laby", nom: "Le labyrinthe d'Adam", qui: "Adam", c: 2, seuil: 8, phrase: "Adam mange les étoiles",
     regle: "Fais avancer Adam avec les flèches ou en glissant le doigt. Mange toutes les étoiles, mais attention aux brocolis !" },
   { id: "panier", nom: "La pluie d'étoiles", qui: "Mariya", c: 5, seuil: 10, phrase: "Attrape les étoiles qui tombent",
@@ -936,7 +940,7 @@ if (typeof document !== "undefined") (function () {
       "<p><b>La famille</b> s'ouvre à " + SEUILS.famille + " étoiles. C'est un jeu de lecture et d'écriture du CP avec les prénoms de la famille. 1 : reconnaître qui est sur la photo en lisant les prénoms, puis lire un prénom et trouver la photo. 2 : memory où chaque photo va avec son prénom écrit, trois parties de 3, 4 puis 5 paires ; une partie compte si les erreurs restent sous 4, 5 puis 7. 3 : écrire chaque prénom lettre par lettre, de Papa à Mariya. 4 : refaire une photo coupée en neuf morceaux, en peu d'échanges. Le bouton Écouter lit la consigne, jamais les prénoms.</p>" +
       "<p><b>Quand ils étaient petits</b> s'ouvre à " + SEUILS.bebes + " étoiles. 1 : reconnaître Adam, Sirine ou Mariya bébé. 2 : memory du bébé et du même enfant aujourd'hui. 3 : photo mystère, trouver qui c'est en ouvrant au plus quatre cases. 4 : petits problèmes avec l'âge de chacun, calculé au jour près ; le bouton Écouter lit l'énoncé.</p>" +
       "<p><b>Dans quel pays ?</b> s'ouvre à " + SEUILS.voyages + " étoiles, avec les photos des voyages : Égypte, Turquie, Maroc, Jordanie, Émirats, Italie, Espagne, Angleterre, France. 1 : lire le nom du pays de la photo. 2 : lire un pays et trouver la photo. 3 : écrire le nom du pays. 4 : lire une phrase et dire si elle est vraie.</p>" +
-      "<p><b>Les mini-jeux</b> ne donnent pas d'étoile, ils récompensent : le labyrinthe d'Adam s'ouvre à 8 étoiles, la pluie d'étoiles de Mariya à 10, Sirine saute à 15, Coucou ! à 20 (lire un prénom et toucher vite la bonne personne). Toutes les étoiles comptent, celles des jeux de la famille aussi. Le meilleur score de chaque mini-jeu est gardé sur l'appareil.</p>" +
+      "<p><b>Les mini-jeux</b> ne donnent pas d'étoile, ils récompensent : les ballons de Maman s'ouvrent à 2 étoiles, Papa s'envole à 6, le labyrinthe d'Adam à 8, la pluie d'étoiles de Mariya à 10, Sirine saute à 15, Coucou ! à 20 (lire un prénom et toucher vite la bonne personne). Toutes les étoiles comptent, celles des jeux de la famille aussi. Le meilleur score de chaque mini-jeu est gardé sur l'appareil.</p>" +
       "<p><b>Les premiers jeux</b> : le niveau 1 correspond à peu près à une fin de grande section, le niveau 2 au CP, les niveaux 3 et 4 vont plus loin.</p>" +
       "<p><b>Calcul.</b> 1 : additions et soustractions jusqu'à 10. 2 : jusqu'à 20, avec passage de la dizaine. 3 : nombre caché (7 + ? = 12). 4 : dizaines, doubles et sommes de trois nombres, jusqu'à 100.</p>" +
       "<p><b>Suites.</b> 1 : motifs de formes. 2 : compter de 2 en 2, de 5 en 5, de 10 en 10, à reculons. 3 : suites qui accélèrent, doubles, forme et couleur qui changent en même temps. 4 : nombre manquant au milieu, deux suites entremêlées.</p>" +
@@ -1413,7 +1417,98 @@ if (typeof document !== "undefined") (function () {
       }
     };
   }
-  const FABRIQUES = { laby: fabLaby, panier: fabPanier, saut: fabSaut, coucou: fabCoucou };
+  function fabBallons() {
+    const W = 360, H = 520, DUREE = 40, COUL = ["#e5484d", "#2a66d9", "#c98a00", "#7d45c9", "#16845a", "#de4f2a"];
+    let api, pts = 0, t = 0, attente = 0, ballons = [], eclats = [], fini = false;
+    return {
+      W, H,
+      depart(a) { api = a; pts = 0; t = 0; attente = .2; ballons = []; eclats = []; fini = false; },
+      appui(px, py) {
+        for (let k = ballons.length - 1; k >= 0; k--) {
+          const b = ballons[k];
+          if (Math.hypot(px - b.x, py - b.y) < b.r + 8) {
+            ballons.splice(k, 1);
+            if (b.type === "brocoli") { pts = Math.max(0, pts - 1); son.non(); eclats.push({ x: b.x, y: b.y, t: .6, txt: "-1" }); }
+            else { const g = b.type === "etoile" ? 3 : 1; pts += g; son.bip(pts); eclats.push({ x: b.x, y: b.y, t: .6, txt: "+" + g }); }
+            api.score(pts); return;
+          }
+        }
+      },
+      pas(dt) {
+        t += dt; attente -= dt;
+        if (attente <= 0) {
+          const r = Math.random(), type = r < .12 ? "etoile" : r < .27 ? "brocoli" : "visage";
+          ballons.push({ x: 40 + Math.random() * (W - 80), y: H + 40, r: 34, v: Math.min(170, 60 + t * 2.4) * (.8 + Math.random() * .4), type, qui: tire(PRENOMS), col: tire(COUL), ph: Math.random() * 6 });
+          attente = Math.max(.45, 1 - t * .012);
+        }
+        ballons.forEach(b => { b.y -= b.v * dt; b.ph += dt * 2; });
+        ballons = ballons.filter(b => b.y > -60);
+        eclats.forEach(e => { e.t -= dt; e.y -= 40 * dt; }); eclats = eclats.filter(e => e.t > 0);
+        if (t >= DUREE && !fini) { fini = true; api.fin(); }
+      },
+      dessin(c) {
+        const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#9fd3ff"); g.addColorStop(1, "#e6f4ff"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+        c.fillStyle = "#1b2550"; c.fillRect(0, 0, W * Math.max(0, 1 - t / DUREE), 6);
+        ballons.forEach(b => {
+          const x = b.x + Math.sin(b.ph) * 6;
+          c.strokeStyle = "#55608c"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x, b.y + b.r); c.quadraticCurveTo(x + 8, b.y + b.r + 25, x - 2, b.y + b.r + 50); c.stroke();
+          if (b.type === "visage") dessinVisage(c, b.qui, x, b.y, b.r, b.col);
+          else { c.fillStyle = b.type === "etoile" ? "#ffe08a" : "#d3f0d8"; c.beginPath(); c.arc(x, b.y, b.r, 0, 7); c.fill(); c.lineWidth = 4; c.strokeStyle = b.type === "etoile" ? "#f4b41a" : "#2f9e44"; c.stroke();
+                 if (b.type === "etoile") etoile(c, x, b.y, 22); else brocoli(c, x, b.y + 2, 20); }
+        });
+        c.textAlign = "center"; c.font = "800 26px 'Baloo 2', sans-serif";
+        eclats.forEach(e => { c.fillStyle = e.txt[0] === "-" ? "#cf3d57" : "#16845a"; c.fillText(e.txt, e.x, e.y); });
+        c.textAlign = "left";
+      }
+    };
+  }
+
+  function fabVol() {
+    const W = 520, H = 300, X = 110, R = 24, SOL = 268;
+    let api, y = 140, vy = 0, nuages = [], stars = [], vie = 3, inv = 0, pts = 0, t = 0, prochain = 0, rebond = 0;
+    return {
+      W, H, pad: [["saut", "Vole !"]],
+      depart(a) { api = a; y = 140; vy = 0; nuages = []; stars = []; vie = 3; inv = 0; pts = 0; t = 0; prochain = 1.2; rebond = 0; },
+      appui() { vy = -320; son.bip(2); },
+      pas(dt) {
+        t += dt; if (inv > 0) inv -= dt; if (rebond > 0) rebond -= dt;
+        const v = Math.min(260, 120 + t * 3);
+        vy += 820 * dt; y += vy * dt;
+        if (y < R + 46) { y = R + 46; vy = 40; }
+        if (y > SOL - R) { y = SOL - R; vy = -430; rebond = .25; son.bip(6); }
+        prochain -= dt;
+        if (prochain <= 0) {
+          if (Math.random() < .55) nuages.push({ x: W + 50, y: 40 + Math.random() * 180, r: 26 + Math.random() * 10 });
+          else stars.push({ x: W + 30, y: 40 + Math.random() * 190 });
+          prochain = Math.max(.55, 1.25 - t * .01);
+        }
+        nuages.forEach(n => n.x -= v * dt); stars.forEach(s => s.x -= v * dt);
+        stars = stars.filter(s => { if (Math.hypot(s.x - X, s.y - y) < R + 14) { pts++; api.score(pts); son.bip(pts); return false; } return s.x > -20; });
+        if (inv <= 0) for (const n of nuages) {
+          if (Math.hypot(n.x - X, n.y - y) < n.r + R - 8) { vie--; inv = 1.4; son.non(); if (vie <= 0) { api.fin(); return; } break; }
+        }
+        nuages = nuages.filter(n => n.x > -70);
+      },
+      dessin(c) {
+        const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#ffb86b"); g.addColorStop(1, "#ffe3b3"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+        c.fillStyle = "#4f9d5d"; c.fillRect(0, SOL + 10, W, H - SOL);
+        const tx = X, ty = SOL + 8, s = rebond > 0 ? 6 : 0;
+        c.fillStyle = "#1b2550"; c.fillRect(tx - 44, ty - 2 + s, 88, 6); c.fillRect(tx - 40, ty, 5, 22); c.fillRect(tx + 35, ty, 5, 22);
+        stars.forEach(st => etoile(c, st.x, st.y, 14));
+        nuages.forEach(n => {
+          c.fillStyle = "#6b7280"; c.beginPath(); c.arc(n.x - n.r * .6, n.y + 4, n.r * .7, 0, 7); c.arc(n.x, n.y - 4, n.r, 0, 7); c.arc(n.x + n.r * .7, n.y + 4, n.r * .7, 0, 7); c.fill();
+          c.fillStyle = "#ffd43b"; c.beginPath(); c.moveTo(n.x - 4, n.y + n.r * .6); c.lineTo(n.x + 6, n.y + n.r * .6); c.lineTo(n.x, n.y + n.r * 1.1); c.lineTo(n.x + 9, n.y + n.r * 1.1); c.lineTo(n.x - 6, n.y + n.r * 1.7); c.lineTo(n.x - 1, n.y + n.r * 1.15); c.lineTo(n.x - 8, n.y + n.r * 1.15); c.closePath(); c.fill();
+        });
+        if (!(inv > 0 && Math.floor(inv * 8) % 2)) {
+          c.fillStyle = "#e5484d"; c.beginPath(); c.arc(X - 4, y - R - 26, 18, Math.PI, 0); c.closePath(); c.fill();
+          c.strokeStyle = "#1b2550"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(X - 21, y - R - 26); c.lineTo(X - 10, y - R + 4); c.moveTo(X + 13, y - R - 26); c.lineTo(X + 4, y - R + 4); c.stroke();
+          dessinVisage(c, "Papa", X, y, R);
+        }
+        vies(c, vie, 16, 24);
+      }
+    };
+  }
+  const FABRIQUES = { ballons: fabBallons, vol: fabVol, laby: fabLaby, panier: fabPanier, saut: fabSaut, coucou: fabCoucou };
 
   let mini = null;
   function stopMini() { if (mini) { mini.stop(); mini = null; } }
