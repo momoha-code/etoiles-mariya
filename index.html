@@ -244,6 +244,7 @@ h1{font-family:var(--f-titre); font-weight:800; font-size:clamp(1.7rem,6vw,2.5re
 .pad{display:flex; flex-wrap:wrap; justify-content:center; gap:.6rem}
 .pad .btn{min-width:4.4rem; min-height:3.6rem; font-size:1.6rem; touch-action:none; -webkit-user-select:none; user-select:none}
 .pad .pad-saut{min-width:12rem}
+.pad.texte .btn{font-size:1.1rem; min-width:7rem}
 
 @keyframes secoue{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 @keyframes saut{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
@@ -798,6 +799,8 @@ function genVoyages(niv, i) {
 
 /* ---------- Mini-jeux : se débloquent avec les étoiles ---------- */
 const MINIS = [
+  { id: "grimaces", nom: "Les grimaces", qui: "Adam", c: 3, seuil: 0, phrase: "Déguise la famille, pour rire",
+    regle: "Choisis qui déguiser, puis ajoute un chapeau, des lunettes, une moustache ou un nez rouge. Touche l'image pour coller des étoiles et des cœurs !" },
   { id: "ballons", nom: "Les ballons de Maman", qui: "Maman", c: 1, seuil: 2, phrase: "Éclate les ballons de la famille",
     regle: "Touche les ballons pour les éclater. Le ballon étoile vaut 3 points. Attention, le ballon brocoli fait perdre un point !" },
   { id: "vol", nom: "Papa s'envole", qui: "Papa", c: 4, seuil: 6, phrase: "Fais voler Papa jusqu'aux étoiles",
@@ -919,7 +922,7 @@ if (typeof document !== "undefined") (function () {
     return '<h2 class="groupe">Les mini-jeux, juste pour jouer</h2><div class="minis">' + MINIS.map(m => {
       const ok = n >= m.seuil, reste = m.seuil - n;
       return '<button class="mini-carte' + (ok ? "" : " fermee") + '" data-mini="' + m.id + '"' + (ok ? "" : " disabled") + '><img src="' + visageSrc(m.qui) + '" alt=""><b>' + m.nom + "</b><span>" +
-        (ok ? (rec[m.id] ? "Record : " + rec[m.id] + " points" : m.phrase) : "S'ouvre à " + m.seuil + " étoiles, encore " + reste) + "</span>" + (ok ? "" : '<i class="cad">' + ICONES.cadenas + "</i>") + "</button>";
+        (ok ? (rec[m.id] ? "Record : " + rec[m.id] + " points" : m.seuil ? m.phrase : m.phrase + ", ouvert tout de suite") : "S'ouvre à " + m.seuil + " étoiles, encore " + reste) + "</span>" + (ok ? "" : '<i class="cad">' + ICONES.cadenas + "</i>") + "</button>";
     }).join("") + "</div>";
   }
   function accueil() {
@@ -940,7 +943,7 @@ if (typeof document !== "undefined") (function () {
       "<p><b>La famille</b> s'ouvre à " + SEUILS.famille + " étoiles. C'est un jeu de lecture et d'écriture du CP avec les prénoms de la famille. 1 : reconnaître qui est sur la photo en lisant les prénoms, puis lire un prénom et trouver la photo. 2 : memory où chaque photo va avec son prénom écrit, trois parties de 3, 4 puis 5 paires ; une partie compte si les erreurs restent sous 4, 5 puis 7. 3 : écrire chaque prénom lettre par lettre, de Papa à Mariya. 4 : refaire une photo coupée en neuf morceaux, en peu d'échanges. Le bouton Écouter lit la consigne, jamais les prénoms.</p>" +
       "<p><b>Quand ils étaient petits</b> s'ouvre à " + SEUILS.bebes + " étoiles. 1 : reconnaître Adam, Sirine ou Mariya bébé. 2 : memory du bébé et du même enfant aujourd'hui. 3 : photo mystère, trouver qui c'est en ouvrant au plus quatre cases. 4 : petits problèmes avec l'âge de chacun, calculé au jour près ; le bouton Écouter lit l'énoncé.</p>" +
       "<p><b>Dans quel pays ?</b> s'ouvre à " + SEUILS.voyages + " étoiles, avec les photos des voyages : Égypte, Turquie, Maroc, Jordanie, Émirats, Italie, Espagne, Angleterre, France. 1 : lire le nom du pays de la photo. 2 : lire un pays et trouver la photo. 3 : écrire le nom du pays. 4 : lire une phrase et dire si elle est vraie.</p>" +
-      "<p><b>Les mini-jeux</b> ne donnent pas d'étoile, ils récompensent : les ballons de Maman s'ouvrent à 2 étoiles, Papa s'envole à 6, le labyrinthe d'Adam à 8, la pluie d'étoiles de Mariya à 10, Sirine saute à 15, Coucou ! à 20 (lire un prénom et toucher vite la bonne personne). Toutes les étoiles comptent, celles des jeux de la famille aussi. Le meilleur score de chaque mini-jeu est gardé sur l'appareil.</p>" +
+      "<p><b>Les mini-jeux</b> ne donnent pas d'étoile, ils récompensent : les grimaces sont ouvertes dès le début, sans étoile ni score (déguiser les visages de la famille), les ballons de Maman s'ouvrent à 2 étoiles, Papa s'envole à 6, le labyrinthe d'Adam à 8, la pluie d'étoiles de Mariya à 10, Sirine saute à 15, Coucou ! à 20 (lire un prénom et toucher vite la bonne personne). Toutes les étoiles comptent, celles des jeux de la famille aussi. Le meilleur score de chaque mini-jeu est gardé sur l'appareil.</p>" +
       "<p><b>Les premiers jeux</b> : le niveau 1 correspond à peu près à une fin de grande section, le niveau 2 au CP, les niveaux 3 et 4 vont plus loin.</p>" +
       "<p><b>Calcul.</b> 1 : additions et soustractions jusqu'à 10. 2 : jusqu'à 20, avec passage de la dizaine. 3 : nombre caché (7 + ? = 12). 4 : dizaines, doubles et sommes de trois nombres, jusqu'à 100.</p>" +
       "<p><b>Suites.</b> 1 : motifs de formes. 2 : compter de 2 en 2, de 5 en 5, de 10 en 10, à reculons. 3 : suites qui accélèrent, doubles, forme et couleur qui changent en même temps. 4 : nombre manquant au milieu, deux suites entremêlées.</p>" +
@@ -1508,7 +1511,69 @@ if (typeof document !== "undefined") (function () {
       }
     };
   }
-  const FABRIQUES = { ballons: fabBallons, vol: fabVol, laby: fabLaby, panier: fabPanier, saut: fabSaut, coucou: fabCoucou };
+  function fabGrimaces() {
+    const W = 360, H = 420, CX = 180, CY = 235, R = 120;
+    let qui = 0, chapeau = 0, lunettes = 0, moustache = 0, nez = 0, autocollants = [];
+    function couronne(c) {
+      const y = CY - R * .78, w = R * .62;
+      c.fillStyle = "#f4b41a"; c.beginPath(); c.moveTo(CX - w, y); c.lineTo(CX - w, y - 52); c.lineTo(CX - w * .5, y - 22); c.lineTo(CX, y - 66); c.lineTo(CX + w * .5, y - 22); c.lineTo(CX + w, y - 52); c.lineTo(CX + w, y); c.closePath(); c.fill();
+      c.fillStyle = "#e5484d"; [-.55, 0, .55].forEach(k => { c.beginPath(); c.arc(CX + k * w, y - 12, 7, 0, 7); c.fill(); });
+    }
+    function fete(c) {
+      const y = CY - R * .8;
+      c.fillStyle = "#7d45c9"; c.beginPath(); c.moveTo(CX - 52, y); c.lineTo(CX + 52, y); c.lineTo(CX + 8, y - 112); c.closePath(); c.fill();
+      c.fillStyle = "#ffd43b"; [[-22, -18], [18, -30], [-4, -58], [10, -82]].forEach(d => { c.beginPath(); c.arc(CX + d[0], y + d[1], 6, 0, 7); c.fill(); });
+      c.fillStyle = "#e5484d"; c.beginPath(); c.arc(CX + 8, y - 116, 13, 0, 7); c.fill();
+    }
+    function casquette(c) {
+      const y = CY - R * .62;
+      c.fillStyle = "#2a66d9"; c.beginPath(); c.arc(CX, y, R * .72, Math.PI, 0); c.closePath(); c.fill();
+      c.fillStyle = "#1b4fb0"; c.beginPath(); c.ellipse(CX + R * .55, y, R * .55, 13, 0, 0, 7); c.fill();
+      c.fillStyle = "#fff"; c.beginPath(); c.arc(CX, y - R * .72, 7, 0, 7); c.fill();
+    }
+    function lun(c, soleil) {
+      const y = CY + R * .02, dx = R * .33, r = R * .21;
+      c.lineWidth = 7; c.strokeStyle = soleil ? "#111" : "#de4f2a";
+      [-1, 1].forEach(s => { c.beginPath(); c.arc(CX + s * dx, y, r, 0, 7); if (soleil) { c.fillStyle = "rgba(10,10,20,.85)"; c.fill(); } c.stroke(); });
+      c.beginPath(); c.moveTo(CX - dx + r, y); c.quadraticCurveTo(CX, y - 12, CX + dx - r, y); c.stroke();
+      c.beginPath(); c.moveTo(CX - dx - r, y); c.lineTo(CX - R * .92, y - 10); c.moveTo(CX + dx + r, y); c.lineTo(CX + R * .92, y - 10); c.stroke();
+    }
+    function moust(c) {
+      const y = CY + R * .5;
+      c.fillStyle = "#2b1a10";
+      [-1, 1].forEach(s => { c.beginPath(); c.moveTo(CX, y - 4); c.bezierCurveTo(CX + s * 30, y - 22, CX + s * 62, y - 10, CX + s * 74, y - 26); c.bezierCurveTo(CX + s * 70, y + 4, CX + s * 36, y + 14, CX, y + 6); c.closePath(); c.fill(); });
+    }
+    function rouge(c) { c.fillStyle = "#e5484d"; c.beginPath(); c.arc(CX, CY + R * .32, R * .15, 0, 7); c.fill(); c.fillStyle = "rgba(255,255,255,.6)"; c.beginPath(); c.arc(CX - R * .05, CY + R * .27, R * .04, 0, 7); c.fill(); }
+    return {
+      W, H, libre: true,
+      pad: [["qui", "Qui ?"], ["chapeau", "Chapeau"], ["lunettes", "Lunettes"], ["moustache", "Moustache"], ["nez", "Nez rouge"], ["efface", "Tout enlever"]],
+      depart() {},
+      dir(k) {
+        if (k === "qui" || k === "d") qui = (qui + 1) % PRENOMS.length;
+        else if (k === "g") qui = (qui + PRENOMS.length - 1) % PRENOMS.length;
+        else if (k === "chapeau") chapeau = (chapeau + 1) % 4;
+        else if (k === "lunettes") lunettes = (lunettes + 1) % 3;
+        else if (k === "moustache") moustache = 1 - moustache;
+        else if (k === "nez") nez = 1 - nez;
+        else if (k === "efface") { chapeau = lunettes = moustache = nez = 0; autocollants = []; }
+        else return;
+        son.bip(qui + chapeau + lunettes + 2);
+      },
+      appui(px, py) { autocollants.push({ x: px, y: py, coeur: autocollants.length % 2 === 1, r: 12 + Math.random() * 8 }); if (autocollants.length > 40) autocollants.shift(); son.bip(autocollants.length); },
+      pas() {},
+      dessin(c) {
+        const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#ffe3f1"); g.addColorStop(1, "#e3f0ff"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+        c.fillStyle = "#1b2550"; c.textAlign = "center"; c.font = "700 30px Andika, sans-serif"; c.fillText(PRENOMS[qui], CX, H - 18); c.textAlign = "left";
+        dessinVisage(c, PRENOMS[qui], CX, CY, R);
+        if (moustache) moust(c);
+        if (nez) rouge(c);
+        if (lunettes) lun(c, lunettes === 2);
+        if (chapeau === 1) couronne(c); else if (chapeau === 2) fete(c); else if (chapeau === 3) casquette(c);
+        autocollants.forEach(a => { if (a.coeur) coeur(c, a.x, a.y, a.r); else etoile(c, a.x, a.y, a.r); });
+      }
+    };
+  }
+  const FABRIQUES = { grimaces: fabGrimaces, ballons: fabBallons, vol: fabVol, laby: fabLaby, panier: fabPanier, saut: fabSaut, coucou: fabCoucou };
 
   let mini = null;
   function stopMini() { if (mini) { mini.stop(); mini = null; } }
@@ -1517,9 +1582,9 @@ if (typeof document !== "undefined") (function () {
     try { speechSynthesis.cancel(); } catch (e) {}
     const m = MINIS.find(x => x.id === id), jeu = FABRIQUES[id]();
     vue.innerHTML = '<section class="mini-jeu" style="--jc:var(--c' + m.c + ')"><div class="barre"><button class="btn discret" id="retour">Accueil</button><span class="ou">' + m.nom +
-      '</span><span class="score">Points : <b id="sc">0</b></span></div><div class="toile" style="max-width:' + jeu.W + 'px"><canvas id="toile" width="' + jeu.W + '" height="' + jeu.H + '"></canvas>' +
+      '</span><span class="score"' + (jeu.libre ? " hidden" : "") + '>Points : <b id="sc">0</b></span></div><div class="toile" style="max-width:' + jeu.W + 'px"><canvas id="toile" width="' + jeu.W + '" height="' + jeu.H + '"></canvas>' +
       '<div class="voile" id="voile"><p class="titre-voile">' + m.nom + '</p><p id="msg">' + m.regle + '</p><button class="btn plein" id="go">Jouer</button></div></div>' +
-      (jeu.pad ? '<div class="pad">' + jeu.pad.map(b => '<button class="btn pad-' + b[0] + '" data-k="' + b[0] + '">' + b[1] + "</button>").join("") + "</div>" : "") + "</section>";
+      (jeu.pad ? '<div class="pad' + (jeu.libre ? " texte" : "") + '">' + jeu.pad.map(b => '<button class="btn pad-' + b[0] + '" data-k="' + b[0] + '">' + b[1] + "</button>").join("") + "</div>" : "") + "</section>";
     window.scrollTo(0, 0);
     const cv = document.getElementById("toile"), c = cv.getContext("2d"), dpr = Math.min(2, window.devicePixelRatio || 1);
     cv.width = jeu.W * dpr; cv.height = jeu.H * dpr; c.scale(dpr, dpr);
