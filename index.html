@@ -724,6 +724,7 @@ const SEUILS = { famille: 12, bebes: 14, voyages: 16 };
 const PETITS = ["Adam", "Sirine", "Mariya"];
 const VISAGES = { Papa: 0, Maman: 3, Adam: 5, Sirine: 8, Mariya: 10 };
 const visageSrc = q => PHOTOS[VISAGES[q]].src;
+const CADRES = { Papa: [.069, .193, .706], Maman: [.147, .133, .706], Adam: [.235, .31, .53], Sirine: [.147, .14, .706], Mariya: [.235, .148, .53] };
 const bebesDe = q => BEBES.map((b, k) => b.qui === q ? k : -1).filter(k => k >= 0);
 const bebe = (k, cls) => '<img class="' + (cls || "portrait") + '" src="' + BEBES[k].src + '" alt="" draggable="false">';
 const voyage = (k, cls) => '<img class="' + (cls || "portrait large") + '" src="' + VOYAGES[k].src + '" alt="" draggable="false">';
@@ -1181,7 +1182,7 @@ if (typeof document !== "undefined") (function () {
   function dessinVisage(c, qui, x, y, r, anneau) {
     const im = visage(qui);
     c.save(); c.beginPath(); c.arc(x, y, r, 0, 7); c.closePath(); c.fillStyle = "#fff"; c.fill(); c.clip();
-    if (im.complete && im.naturalWidth) { const w = im.naturalWidth; c.drawImage(im, w * .2, w * .1, w * .6, w * .6, x - r, y - r, 2 * r, 2 * r); }
+    if (im.complete && im.naturalWidth) { const w = im.naturalWidth, f = CADRES[qui] || [.2, .1, .6]; c.drawImage(im, w * f[0], w * f[1], w * f[2], w * f[2], x - r, y - r, 2 * r, 2 * r); }
     c.restore();
     c.lineWidth = Math.max(2, r * .13); c.strokeStyle = anneau || "#f4b41a"; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke();
   }
@@ -1515,35 +1516,35 @@ if (typeof document !== "undefined") (function () {
     const W = 360, H = 420, CX = 180, CY = 235, R = 120;
     let qui = 0, chapeau = 0, lunettes = 0, moustache = 0, nez = 0, autocollants = [];
     function couronne(c) {
-      const y = CY - R * .78, w = R * .62;
+      const y = CY - R * .74, w = R * .62;
       c.fillStyle = "#f4b41a"; c.beginPath(); c.moveTo(CX - w, y); c.lineTo(CX - w, y - 52); c.lineTo(CX - w * .5, y - 22); c.lineTo(CX, y - 66); c.lineTo(CX + w * .5, y - 22); c.lineTo(CX + w, y - 52); c.lineTo(CX + w, y); c.closePath(); c.fill();
       c.fillStyle = "#e5484d"; [-.55, 0, .55].forEach(k => { c.beginPath(); c.arc(CX + k * w, y - 12, 7, 0, 7); c.fill(); });
     }
     function fete(c) {
-      const y = CY - R * .8;
+      const y = CY - R * .74;
       c.fillStyle = "#7d45c9"; c.beginPath(); c.moveTo(CX - 52, y); c.lineTo(CX + 52, y); c.lineTo(CX + 8, y - 112); c.closePath(); c.fill();
       c.fillStyle = "#ffd43b"; [[-22, -18], [18, -30], [-4, -58], [10, -82]].forEach(d => { c.beginPath(); c.arc(CX + d[0], y + d[1], 6, 0, 7); c.fill(); });
       c.fillStyle = "#e5484d"; c.beginPath(); c.arc(CX + 8, y - 116, 13, 0, 7); c.fill();
     }
     function casquette(c) {
-      const y = CY - R * .62;
+      const y = CY - R * .58;
       c.fillStyle = "#2a66d9"; c.beginPath(); c.arc(CX, y, R * .72, Math.PI, 0); c.closePath(); c.fill();
       c.fillStyle = "#1b4fb0"; c.beginPath(); c.ellipse(CX + R * .55, y, R * .55, 13, 0, 0, 7); c.fill();
       c.fillStyle = "#fff"; c.beginPath(); c.arc(CX, y - R * .72, 7, 0, 7); c.fill();
     }
     function lun(c, soleil) {
-      const y = CY + R * .02, dx = R * .33, r = R * .21;
+      const y = CY - R * .16, dx = R * .34, r = R * .2;
       c.lineWidth = 7; c.strokeStyle = soleil ? "#111" : "#de4f2a";
       [-1, 1].forEach(s => { c.beginPath(); c.arc(CX + s * dx, y, r, 0, 7); if (soleil) { c.fillStyle = "rgba(10,10,20,.85)"; c.fill(); } c.stroke(); });
       c.beginPath(); c.moveTo(CX - dx + r, y); c.quadraticCurveTo(CX, y - 12, CX + dx - r, y); c.stroke();
       c.beginPath(); c.moveTo(CX - dx - r, y); c.lineTo(CX - R * .92, y - 10); c.moveTo(CX + dx + r, y); c.lineTo(CX + R * .92, y - 10); c.stroke();
     }
     function moust(c) {
-      const y = CY + R * .5;
+      const y = CY + R * .4;
       c.fillStyle = "#2b1a10";
       [-1, 1].forEach(s => { c.beginPath(); c.moveTo(CX, y - 4); c.bezierCurveTo(CX + s * 30, y - 22, CX + s * 62, y - 10, CX + s * 74, y - 26); c.bezierCurveTo(CX + s * 70, y + 4, CX + s * 36, y + 14, CX, y + 6); c.closePath(); c.fill(); });
     }
-    function rouge(c) { c.fillStyle = "#e5484d"; c.beginPath(); c.arc(CX, CY + R * .32, R * .15, 0, 7); c.fill(); c.fillStyle = "rgba(255,255,255,.6)"; c.beginPath(); c.arc(CX - R * .05, CY + R * .27, R * .04, 0, 7); c.fill(); }
+    function rouge(c) { c.fillStyle = "#e5484d"; c.beginPath(); c.arc(CX, CY + R * .2, R * .14, 0, 7); c.fill(); c.fillStyle = "rgba(255,255,255,.6)"; c.beginPath(); c.arc(CX - R * .05, CY + R * .15, R * .04, 0, 7); c.fill(); }
     return {
       W, H, libre: true,
       pad: [["qui", "Qui ?"], ["chapeau", "Chapeau"], ["lunettes", "Lunettes"], ["moustache", "Moustache"], ["nez", "Nez rouge"], ["efface", "Tout enlever"]],
