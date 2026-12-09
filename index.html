@@ -244,6 +244,11 @@ h1{font-family:var(--f-titre); font-weight:800; font-size:clamp(1.7rem,6vw,2.5re
 .pad{display:flex; flex-wrap:wrap; justify-content:center; gap:.6rem}
 .pad .btn{min-width:4.4rem; min-height:3.6rem; font-size:1.6rem; touch-action:none; -webkit-user-select:none; user-select:none}
 .pad .pad-saut{min-width:12rem}
+.cases10{width:min(70vw,15rem); height:auto}
+.enonce svg.grande{width:min(46vw,9.5rem); height:auto}
+.scene{width:min(88vw,22rem); height:auto; background:var(--surface); border-radius:1rem}
+.sym{width:min(64vw,13rem); height:auto}
+.reponses.images .rep svg.demi{width:3.4rem; height:4.6rem}
 .bandeau{position:absolute; left:0; right:0; top:34%; text-align:center; pointer-events:none; font-family:var(--f-titre); font-weight:800; font-size:2.3rem; color:#fff; text-shadow:0 3px 0 #1b2550}
 .bandeau[hidden]{display:none}
 .bandeau.anim{animation:saut .5s}
@@ -678,6 +683,11 @@ const ICONES = {
   famille: '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 19 20 7l14 12v15H6z" fill="var(--c1)"/><path d="M20 30s-6-3.6-6-7.6a3.3 3.3 0 0 1 6-1.9 3.3 3.3 0 0 1 6 1.9c0 4-6 7.6-6 7.6z" fill="var(--surface)"/></svg>',
   bebes: '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="22" r="13" fill="var(--c5)"/><path d="M20 9c3-4 8-2 6 2" fill="none" stroke="var(--c5)" stroke-width="3" stroke-linecap="round"/><circle cx="15.5" cy="21" r="1.8" fill="var(--surface)"/><circle cx="24.5" cy="21" r="1.8" fill="var(--surface)"/><path d="M16 27q4 3 8 0" fill="none" stroke="var(--surface)" stroke-width="2" stroke-linecap="round"/></svg>',
   voyages: '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="var(--c2)"/><path d="M5 20h30M20 5c-6 7-6 23 0 30M20 5c6 7 6 23 0 30" fill="none" stroke="var(--surface)" stroke-width="2"/></svg>',
+  amis10: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="11" width="34" height="18" rx="3" fill="none" stroke="var(--c1)" stroke-width="3"/><g fill="var(--c1)"><circle cx="9" cy="16" r="2.6"/><circle cx="15" cy="16" r="2.6"/><circle cx="21" cy="16" r="2.6"/><circle cx="27" cy="16" r="2.6"/><circle cx="33" cy="16" r="2.6"/><circle cx="9" cy="24" r="2.6"/><circle cx="15" cy="24" r="2.6"/></g></svg>',
+  ranger: '<svg viewBox="0 0 40 40" aria-hidden="true"><g fill="var(--c2)"><rect x="5" y="26" width="8" height="10" rx="2"/><rect x="16" y="17" width="8" height="19" rx="2"/><rect x="27" y="6" width="8" height="30" rx="2"/></g></svg>',
+  formes: '<svg viewBox="0 0 40 40" aria-hidden="true"><polygon points="12,6 22,22 2,22" fill="var(--c4)"/><circle cx="28" cy="27" r="9" fill="var(--c4)"/><rect x="4" y="26" width="12" height="12" rx="2" fill="var(--c4)"/></svg>',
+  temps: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="8" width="30" height="27" rx="4" fill="var(--c5)"/><rect x="5" y="8" width="30" height="8" rx="4" fill="var(--ink)" opacity=".35"/><g fill="var(--surface)"><rect x="10" y="20" width="5" height="4"/><rect x="18" y="20" width="5" height="4"/><rect x="26" y="20" width="5" height="4"/><rect x="10" y="27" width="5" height="4"/></g></svg>',
+  rimes: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="6" width="20" height="14" rx="5" fill="var(--c3)"/><rect x="18" y="20" width="20" height="14" rx="5" fill="var(--c3)" opacity=".7"/><text x="12" y="17" text-anchor="middle" font-size="10" font-weight="700" fill="var(--surface)" font-family="Andika,sans-serif">on</text><text x="28" y="31" text-anchor="middle" font-size="10" font-weight="700" fill="var(--surface)" font-family="Andika,sans-serif">on</text></svg>',
   cadenas: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="9" y="18" width="22" height="17" rx="3" fill="var(--muted)"/><path d="M14 18v-5a6 6 0 0 1 12 0v5" fill="none" stroke="var(--muted)" stroke-width="4"/></svg>',
   pb: '<svg viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="5" width="28" height="30" rx="5" fill="var(--c1)"/><text x="20" y="27.5" text-anchor="middle" font-size="19" font-weight="800" fill="var(--surface)" font-family="Baloo 2,sans-serif">?</text></svg>'
 };
@@ -835,8 +845,148 @@ const MINIS = [
 ];
 const PLAN = ["###########", "#.........#", "#.##.#.##.#", "#....#....#", "##.#...#.##", "#..#.#.#..#", "#.##...##.#", "#....#....#", "#.##.#.##.#", "#.........#", "###########"];
 
+/* ---------- Encore plus d'étoiles : cinq exercices du CP (09/12/2026) ---------- */
+function dixCases(n, tot) {
+  const L = Math.ceil(tot / 5);
+  let s = '<svg class="cases10" viewBox="0 0 174 ' + (L * 34 + 4) + '" role="img" aria-label="' + n + ' points">';
+  for (let i = 0; i < tot; i++) {
+    const x = 2 + (i % 5) * 34, y = 2 + Math.floor(i / 5) * 34;
+    s += '<rect x="' + x + '" y="' + y + '" width="32" height="32" rx="6" fill="var(--surface)" stroke="var(--line)" stroke-width="3"/>' + (i < n ? '<circle cx="' + (x + 16) + '" cy="' + (y + 16) + '" r="11" fill="var(--c1)"/>' : "");
+  }
+  return s + "</svg>";
+}
+function genAmis10(niv) {
+  if (niv === 0) { const n = entre(1, 9); return Object.assign({ type: "choix", cle: "a" + n, enonce: dixCases(n, 10), cls: "image" }, choixNombres(10 - n, [1, -1, 2, -2])); }
+  if (niv === 1) { const n = entre(1, 9); return Object.assign({ type: "choix", cle: "b" + n, enonce: n + ' + <span class="trou">?</span> = 10' }, choixNombres(10 - n, [1, -1, 2, -2])); }
+  if (niv === 2) { const n = entre(2, 10); return Object.assign({ type: "choix", cle: "d" + n, enonce: n + " + " + n + ' = <span class="trou">?</span>' }, choixNombres(2 * n, [1, -1, 2, -2, -n])); }
+  if (rnd(2)) { const n = entre(2, 10); return Object.assign({ type: "choix", cle: "m" + n, enonce: "La moitié de " + 2 * n, cls: "phrase", consigne: "Trouve la moitié : partage en deux parts égales." }, choixNombres(n, [1, -1, 2, -2, n])); }
+  const n = entre(11, 19); return Object.assign({ type: "choix", cle: "v" + n, enonce: n + ' + <span class="trou">?</span> = 20', consigne: "Trouve le nombre qui fait 20." }, choixNombres(20 - n, [1, -1, 2, -2, 10]));
+}
+function genRanger(niv) {
+  const nb = niv === 0 ? 4 : 5, s = new Set();
+  if (niv <= 1) { const max = niv === 0 ? 19 : 49; while (s.size < nb) s.add(entre(1, max)); }
+  else { const base = entre(2, 8) * 10; while (s.size < nb) s.add(base + entre(-12, 12)); }
+  const L = [...s].sort((a, b) => niv === 3 ? b - a : a - b).map(String);
+  let tu = melange(L);
+  for (let x = 0; x < 10 && tu.join() === L.join(); x++) tu = melange(L);
+  return { type: "phrase", cle: "r" + L.join(), mots: L, tuiles: tu };
+}
+const COULEURS_FORMES = ["var(--c1)", "var(--c2)", "var(--c3)", "var(--c4)", "var(--c5)"];
+const NOMS_F = { carre: "le carré", rectangle: "le rectangle", triangle: "le triangle", cercle: "le cercle" };
+const COTES = { triangle: 3, carre: 4, rectangle: 4, pentagone: 5, hexagone: 6 };
+function polyReg(n) { return Array.from({ length: n }, (_, k) => { const a = -Math.PI / 2 + k * 2 * Math.PI / n; return (50 + 38 * Math.cos(a)).toFixed(1) + "," + (52 + 38 * Math.sin(a)).toFixed(1); }).join(" "); }
+function formeSvg(ty, col, rot, attrs) {
+  let f;
+  if (ty === "carre") f = '<rect x="22" y="22" width="56" height="56" rx="3"/>';
+  else if (ty === "rectangle") f = '<rect x="10" y="30" width="80" height="40" rx="3"/>';
+  else if (ty === "triangle") f = '<polygon points="50,12 90,84 10,84"/>';
+  else if (ty === "cercle") f = '<circle cx="50" cy="50" r="36"/>';
+  else f = '<polygon points="' + polyReg(ty === "pentagone" ? 5 : 6) + '"/>';
+  return '<svg viewBox="0 0 100 100" ' + (attrs || 'aria-hidden="true"') + '><g fill="' + col + '" transform="rotate(' + (ty === "triangle" || ty === "pentagone" || ty === "hexagone" ? rot : 0) + ' 50 50)">' + f + "</g></svg>";
+}
+function genFormes(niv) {
+  if (niv === 0) {
+    const tys = melange(["carre", "rectangle", "triangle", "cercle"]), cible = tire(tys), cols = melange(COULEURS_FORMES);
+    return { type: "choix", cle: "f" + cible + rnd(9), consigne: "Touche " + NOMS_F[cible] + ".", options: tys.map((ty, k) => formeSvg(ty, cols[k], tire([0, 0, 15, 30, 45]))), noms: tys.map(ty => NOMS_F[ty]), bonne: tys.indexOf(cible), rcls: "images" };
+  }
+  if (niv === 1) {
+    const ty = tire(["triangle", "carre", "rectangle", "pentagone", "hexagone"]);
+    return Object.assign({ type: "choix", cle: "c" + ty + rnd(5), enonce: formeSvg(ty, tire(COULEURS_FORMES), tire([0, 20, 40]), 'class="grande" role="img" aria-label="une forme"'), cls: "image" }, choixNombres(COTES[ty], [1, -1, 2, -2]));
+  }
+  if (niv === 2) {
+    const cible = tire(["triangle", "carre", "cercle"]), n = entre(2, 6), autres = entre(3, 5), slots = melange(Array.from({ length: 12 }, (_, k) => k));
+    const tys = melange(Array(n).fill(cible).concat(Array.from({ length: autres }, () => tire(["triangle", "carre", "cercle", "rectangle"].filter(x => x !== cible)))));
+    let s = '<svg class="scene" viewBox="0 0 300 220" role="img" aria-label="des formes">';
+    tys.forEach((ty, k) => { const sl = slots[k], x = 8 + (sl % 4) * 72, y = 8 + Math.floor(sl / 4) * 70; s += formeSvg(ty, tire(COULEURS_FORMES), tire([0, 15, 30]), 'x="' + x + '" y="' + y + '" width="60" height="60"'); });
+    const pluriel = { triangle: "triangles", carre: "carrés", cercle: "cercles" }[cible];
+    return Object.assign({ type: "choix", cle: "s" + cible + n + tys.join(""), enonce: s + "</svg>", cls: "image", consigne: "Combien y a-t-il de " + pluriel + " ?" }, choixNombres(n, [1, -1, 2, -2]));
+  }
+  let P;
+  do { P = Array.from({ length: 3 }, () => [rnd(2), rnd(2)]); } while (P.every(r => r[0] === r[1]) || P.every(r => !r[0] && !r[1]));
+  const miroir = P.map(r => [r[1], r[0]]), copie = P.map(r => [r[0], r[1]]), renv = miroir.slice().reverse();
+  const cle = g => g.map(r => r.join("")).join("|");
+  const opts = [miroir], vus = new Set([cle(miroir)]);
+  [copie, renv].forEach(g => { if (!vus.has(cle(g))) { vus.add(cle(g)); opts.push(g); } });
+  while (opts.length < 4) { const g = Array.from({ length: 3 }, () => [rnd(2), rnd(2)]); if (!vus.has(cle(g))) { vus.add(cle(g)); opts.push(g); } }
+  const cel = (x, y, on, pointille) => '<rect x="' + x + '" y="' + y + '" width="28" height="28" rx="4" fill="' + (on ? "var(--c4)" : "var(--surface)") + '" stroke="var(--line)" stroke-width="2"' + (pointille ? ' stroke-dasharray="4 3"' : "") + "/>";
+  let e = '<svg class="sym" viewBox="0 0 136 100" role="img" aria-label="moitié de dessin">';
+  P.forEach((r, y) => { e += cel(2, 2 + y * 32, r[0]) + cel(34, 2 + y * 32, r[1]) + cel(74, 2 + y * 32, 0, 1) + cel(106, 2 + y * 32, 0, 1); });
+  e += '<line x1="68" y1="0" x2="68" y2="100" stroke="var(--non)" stroke-width="3" stroke-dasharray="6 4"/></svg>';
+  const melo = melange(opts);
+  return { type: "choix", cle: "y" + cle(P), enonce: e, cls: "image", options: melo.map(g => '<svg class="demi" viewBox="0 0 64 100" aria-hidden="true">' + g.map((r, y) => cel(2, 2 + y * 32, r[0]) + cel(34, 2 + y * 32, r[1])).join("") + "</svg>"),
+           noms: melo.map((_, k) => "dessin " + (k + 1)), bonne: melo.indexOf(miroir), rcls: "images" };
+}
+const JOURS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"];
+const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+function choixMots(ok, liste) {
+  const o = melange([ok].concat(melange(liste.filter(x => x !== ok)).slice(0, 3)));
+  return { options: o, bonne: o.indexOf(ok), rcls: "ecrit large" };
+}
+function rangerMots(L) {
+  let tu = melange(L);
+  for (let x = 0; x < 10 && tu.join() === L.join(); x++) tu = melange(L);
+  return { type: "phrase", cle: "o" + L.join(), mots: L, tuiles: tu };
+}
+function genTemps(niv, i) {
+  const j = rnd(7);
+  if (niv === 0) return Object.assign({ type: "choix", cle: "j" + j, enonce: "Quel jour vient après " + JOURS[j] + " ?", cls: "phrase" }, choixMots(JOURS[(j + 1) % 7], JOURS));
+  if (niv === 1) {
+    if (rnd(2)) return Object.assign({ type: "choix", cle: "k" + j, enonce: "Quel jour vient avant " + JOURS[j] + " ?", cls: "phrase" }, choixMots(JOURS[(j + 6) % 7], JOURS));
+    return Object.assign({ type: "choix", cle: "l" + j, enonce: "Aujourd'hui, c'est " + JOURS[j] + ". Quel jour serons-nous dans 2 jours ?", cls: "phrase" }, choixMots(JOURS[(j + 2) % 7], JOURS));
+  }
+  if (niv === 2) { const d = rnd(7); return rangerMots([0, 1, 2, 3].map(k => JOURS[(d + k) % 7])); }
+  if (i % 2) { const d = entre(0, 8); return Object.assign(rangerMots(MOIS.slice(d, d + 4)), { consigne: "Remets les mois dans l'ordre." }); }
+  const m = rnd(12), apres = rnd(2) === 0;
+  return Object.assign({ type: "choix", cle: "n" + m + apres, enonce: "Quel mois vient " + (apres ? "après " : "avant ") + MOIS[m] + " ?", cls: "phrase", consigne: "Lis la question, puis touche le bon mois." },
+    choixMots(MOIS[(m + (apres ? 1 : 11)) % 12], MOIS));
+}
+const RIMES = {
+  at: ["chat", "rat", "plat", "avocat"], o: ["vélo", "moto", "gâteau", "bateau", "château", "robot"],
+  on: ["ballon", "maison", "poisson", "mouton", "savon", "bonbon", "camion", "citron"], ille: ["fille", "bille", "quille", "chenille"],
+  ou: ["loup", "chou", "genou", "hibou", "bisou"], ette: ["chaussette", "fourchette", "trompette", "poussette"],
+  e: ["café", "bébé", "été", "nez", "clé", "fusée"], i: ["lit", "souris", "tapis", "fourmi", "radis", "ami"],
+  ard: ["canard", "renard", "foulard"], ure: ["voiture", "confiture", "ceinture", "peinture"], age: ["fromage", "nuage", "plage", "cage"]
+};
+const PHRASES_RIMES = [
+  ["Le petit chat mange un", "rat", "at"], ["Le hibou a mal au", "genou", "ou"], ["La souris dort dans le", "lit", "i"],
+  ["Le canard porte un", "foulard", "ard"], ["Le gros mouton mange un", "bonbon", "on"], ["Sur la plage, il y a un gros", "nuage", "age"],
+  ["Dans la voiture, il y a de la", "confiture", "ure"], ["Le bébé a mal au", "nez", "e"], ["Le robot fait du", "vélo", "o"],
+  ["La fourmi joue avec son", "ami", "i"], ["Ma chaussette est dans la", "poussette", "ette"], ["La petite fille joue avec une", "bille", "ille"]
+];
+const motsHors = g => Object.keys(RIMES).filter(k => k !== g).map(k => RIMES[k]).reduce((a, b) => a.concat(b), []);
+function genRimes(niv) {
+  const g = tire(Object.keys(RIMES));
+  if (niv === 0) {
+    const d = melange(RIMES[g]), w = d[0], ok = d[1], autres = melange(Object.keys(RIMES).filter(k => k !== g)).slice(0, 3).map(k => tire(RIMES[k]));
+    const o = melange([ok].concat(autres));
+    return { type: "choix", cle: "r" + w + ok, enonce: w, cls: "mot", options: o, bonne: o.indexOf(ok), rcls: "ecrit large" };
+  }
+  if (niv === 1) {
+    const trois = melange(RIMES[g]).slice(0, 3), intrus = tire(motsHors(g)), o = melange(trois.concat([intrus]));
+    return { type: "choix", cle: "x" + o.join(), options: o, bonne: o.indexOf(intrus), rcls: "ecrit large" };
+  }
+  if (niv === 2) {
+    const d = melange(RIMES[g]), bonne = d[0] + " / " + d[1], gs = melange(Object.keys(RIMES).filter(k => k !== g));
+    const fausses = [0, 1, 2].map(k => tire(RIMES[gs[2 * k]]) + " / " + tire(RIMES[gs[2 * k + 1]]));
+    const o = melange([bonne].concat(fausses));
+    return { type: "choix", cle: "p" + bonne, options: o, bonne: o.indexOf(bonne), rcls: "ecrit large" };
+  }
+  const ph = tire(PHRASES_RIMES), autres = melange(motsHors(ph[2])).slice(0, 3), o = melange([ph[1]].concat(autres));
+  return { type: "choix", cle: "h" + ph[1], enonce: ph[0] + ' <span class="blanc">?</span>', cls: "phrase", options: o, bonne: o.indexOf(ph[1]), rcls: "ecrit large" };
+}
+
 /* ---------- Catalogue ---------- */
 const JEUX = [
+  { id: "amis10", groupe: "plus", nom: "Les amis de 10", phrase: "Compléter 10 et 20, doubles et moitiés", c: 1, n: () => 8, gen: genAmis10,
+    consignes: ["Combien de points faut-il ajouter pour remplir la boîte de 10 ?", "Trouve le nombre qui fait 10.", "Calcule le double.", "Trouve la moitié, ou le nombre qui fait 20."] },
+  { id: "ranger", groupe: "plus", nom: "Range les nombres", phrase: "Du plus petit au plus grand", c: 2, n: () => 6, gen: genRanger,
+    consignes: ["Touche les nombres du plus petit au plus grand.", "Touche les nombres du plus petit au plus grand.", "Touche les nombres du plus petit au plus grand. Attention, ils se ressemblent !", "Touche les nombres du plus grand au plus petit."] },
+  { id: "formes", groupe: "plus", nom: "Les formes", phrase: "Carrés, triangles et symétrie", c: 4, n: niv => niv === 3 ? 6 : 8, gen: genFormes,
+    consignes: ["Touche la bonne forme.", "Combien la forme a-t-elle de côtés ?", "Compte les formes.", "Le trait rouge est un miroir. Touche la moitié qui complète le dessin."] },
+  { id: "temps", groupe: "plus", nom: "Les jours et les mois", phrase: "La semaine, les mois, avant et après", c: 5, n: niv => [7, 8, 6, 8][niv], gen: genTemps,
+    consignes: ["Lis la question, puis touche le bon jour.", "Lis la question, puis touche le bon jour.", "Remets les jours de la semaine dans l'ordre.", "Lis la question, puis touche le bon mois."] },
+  { id: "rimes", groupe: "plus", nom: "Les rimes", phrase: "Les mots qui finissent pareil", c: 3, n: () => 8, gen: genRimes,
+    consignes: ["Lis le mot. Touche le mot qui rime avec lui.", "Trois mots riment ensemble. Touche celui qui ne rime pas.", "Touche les deux mots qui riment.", "Lis la phrase. Complète-la avec le mot qui rime."] },
   { id: "calc", nom: "Calcul", phrase: "Additions, soustractions et nombres cachés", c: 1, f: 0, n: () => 8, gen: genCalcul,
     consignes: ["Calcule, puis touche la bonne réponse.", "Calcule, puis touche la bonne réponse.", "Trouve le nombre caché.", "Calcule. Attention, les nombres sont grands."] },
   { id: "suites", nom: "Suites", phrase: "Trouve ce qui manque dans la suite", c: 2, f: 1, n: () => 8, gen: genSuites,
@@ -949,7 +1099,7 @@ if (typeof document !== "undefined") (function () {
     const total = compter(() => true);
     vue.innerHTML =
       '<section class="ciel">' + constellation(total) + '<p class="compte"><b>' + total + "</b> " + (total > 1 ? "étoiles allumées" : "étoile allumée") + " sur " + MAX + "</p></section>" +
-      '<div class="jeux">' + blocFamille() + blocMinis() + '<h2 class="groupe">Les jeux du CP</h2>' + JEUX.filter(j => j.groupe === "cp").map(rangHtml).join("") +
+      '<div class="jeux"><h2 class="groupe">Nouveau : encore plus d\'étoiles</h2>' + JEUX.filter(j => j.groupe === "plus").map(rangHtml).join("") + blocFamille() + blocMinis() + '<h2 class="groupe">Les jeux du CP</h2>' + JEUX.filter(j => j.groupe === "cp").map(rangHtml).join("") +
       '<h2 class="groupe">Les premiers jeux</h2>' + JEUX.filter(j => !j.groupe).map(rangHtml).join("") + "</div>" +
       '<details class="parents"><summary>Pour les parents</summary>' +
       "<p>Chaque jeu a quatre niveaux, tous ouverts dès le départ. Une étoile s'allume quand les trois quarts des questions sont réussies du premier coup (deux grilles sur trois pour les Grilles).</p>" +
@@ -960,6 +1110,7 @@ if (typeof document !== "undefined") (function () {
       "<p><b>Sons.</b> 1 : la voyelle qui manque. 2 : les sons ou, on, an, oi, in, ch. 3 : ai, eau, au, gn, eu, ill. 4 : remettre les mots d'une phrase dans l'ordre.</p>" +
       "<p><b>Problèmes.</b> 1 : ajouter, jusqu'à 10. 2 : retirer, jusqu'à 20. 3 : trouver un écart ou ce qui manque. 4 : problèmes en deux étapes, boîtes et partages.</p>" +
       "<p><b>La famille</b> s'ouvre à " + SEUILS.famille + " étoiles. C'est un jeu de lecture et d'écriture du CP avec les prénoms de la famille. 1 : reconnaître qui est sur la photo en lisant les prénoms, puis lire un prénom et trouver la photo. 2 : memory où chaque photo va avec son prénom écrit, trois parties de 3, 4 puis 5 paires ; une partie compte si les erreurs restent sous 4, 5 puis 7. 3 : écrire chaque prénom lettre par lettre, de Papa à Mariya. 4 : refaire une photo coupée en neuf morceaux, en peu d'échanges. Le bouton Écouter lit la consigne, jamais les prénoms.</p>" +
+      "<p><b>Encore plus d'étoiles</b> (09/12/2026), ouverts tout de suite. <b>Les amis de 10</b> : 1 compléter la boîte de 10, 2 « 7 + ? = 10 », 3 les doubles jusqu'à 20, 4 moitiés et compléments à 20. <b>Range les nombres</b> : 1 quatre nombres jusqu'à 19, 2 cinq jusqu'à 49, 3 cinq nombres voisins jusqu'à 100, 4 du plus grand au plus petit. <b>Les formes</b> : 1 reconnaître carré, rectangle, triangle, cercle, 2 compter les côtés, 3 compter une forme dans un dessin, 4 symétrie par rapport à un trait. <b>Les jours et les mois</b> : 1 le jour d'après, 2 le jour d'avant ou dans deux jours, 3 ranger les jours, 4 les mois. <b>Les rimes</b> : 1 le mot qui rime, 2 l'intrus, 3 la paire qui rime, 4 compléter une phrase par le mot qui rime. Le bouton Écouter lit la consigne, jamais les mots à lire.</p>" +
       "<p><b>Quand ils étaient petits</b> s'ouvre à " + SEUILS.bebes + " étoiles. 1 : reconnaître Adam, Sirine ou Mariya bébé. 2 : memory du bébé et du même enfant aujourd'hui. 3 : photo mystère, trouver qui c'est en ouvrant au plus quatre cases. 4 : petits problèmes avec l'âge de chacun, calculé au jour près ; le bouton Écouter lit l'énoncé.</p>" +
       "<p><b>Dans quel pays ?</b> s'ouvre à " + SEUILS.voyages + " étoiles, avec les photos des voyages : Égypte, Turquie, Maroc, Jordanie, Émirats, Italie, Espagne, Angleterre, France. 1 : lire le nom du pays de la photo. 2 : lire un pays et trouver la photo. 3 : écrire le nom du pays. 4 : lire une phrase et dire si elle est vraie.</p>" +
       "<p><b>Les mini-jeux</b> ne donnent pas d'étoile, ils récompensent : les grimaces sont ouvertes dès le début, sans étoile ni score (déguiser les visages de la famille : chapeaux, yeux, nez, bouches, têtes déformées, décors et bulles à lire), les ballons de Maman s'ouvrent à 2 étoiles, Papa s'envole à 6, le labyrinthe d'Adam à 8, la pluie d'étoiles de Mariya à 10, Sirine saute à 15, Coucou ! à 20 (lire un prénom et toucher vite la bonne personne). Toutes les étoiles comptent, celles des jeux de la famille aussi. Chaque mini-jeu a des niveaux de plus en plus durs (plus vite, plus d'obstacles) ; on peut reprendre au meilleur niveau atteint. Le meilleur score et le meilleur niveau sont gardés sur l'appareil.</p>" +
