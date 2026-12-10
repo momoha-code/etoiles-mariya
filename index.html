@@ -460,6 +460,7 @@ h1{color:var(--gold); background:linear-gradient(90deg,#ffe07a,#ffb21f 60%,#ff8f
 .wagon::after{content:""; position:absolute; left:12%; right:12%; bottom:-.65rem; height:.7rem; background:radial-gradient(circle at .35rem 50%,var(--ink) .33rem,transparent .36rem),radial-gradient(circle at calc(100% - .35rem) 50%,var(--ink) .33rem,transparent .36rem)}
 .carte .nom{text-align:center; padding:0 .2rem; line-height:1.15}
 
+.emo-q{display:block; font-size:3.2rem; line-height:1.15; margin-bottom:.3rem}
 .atelier{display:grid; gap:1.1rem; justify-items:center; width:100%}
 .commandes{display:grid; gap:.9rem; justify-items:center; width:100%}
 /* Écran couché et bas (iPad à l'horizontale, petit portable) : le titre s'efface pendant la partie et tout tient sans défiler. */
@@ -1298,8 +1299,8 @@ function exprPour(r, niv) {
   if (k === 1 && r + 10 <= 99) { const d = 10 * entre(1, Math.min(3, Math.floor((99 - r) / 10))); return (r + d) + " − " + d; }
   const d = 10 * entre(1, Math.max(1, Math.min(4, Math.floor((r - 1) / 10)))); return (r - d) + " + " + d;
 }
-function genColoriage(niv) {
-  const d = tire(DESSINS), codes = d.c.map((_, i) => i).filter(i => d.l.join("").indexOf(String(i)) >= 0);
+function genColoriage(niv, i, banque) {
+  const d = tire(banque || DESSINS), codes = d.c.map((_, i) => i).filter(i => d.l.join("").indexOf(String(i)) >= 0);
   const pool = melange([[2, 3, 4, 5, 6, 7, 8, 9, 10], [5, 6, 7, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18], [6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18], [20, 24, 30, 35, 40, 46, 50, 52, 60, 68, 70, 75, 80, 90]][niv]);
   const num = {}; codes.forEach((c, i) => { num[c] = pool[i]; });
   const cells = d.l.join("").split("").map(ch => ({ code: +ch, txt: exprPour(num[+ch], niv) }));
@@ -1486,8 +1487,179 @@ function genMalaisie(niv, i) {
   return { type: "puzzle", cle: "md" + J.indexOf(x), src: x.src, n: N, ordre, tolere: N * N - cycles + (N === 4 ? 9 : 5), fin: "Bravo ! " + Maj(x.nom) + "." };
 }
 
+/* ========== L'islam et les prophètes (10/12/2026) ==========
+   Aucun prophète n'est représenté : on ne montre que des objets de leur histoire (arche, Kaaba, mer…), jamais de personnage.
+   Chaque indice vient d'un verset relu le 10/12/2026 (traduction Hamidullah) : 2:31, 2:127, 11:37-40, 21:69, 12:4, 12:15, 26:63, 20:20, 20:39,
+   20:30, 37:142, 27:16-22, 34:10, 17:55, 7:73, 21:83-84, 19:29-30, 3:45, 33:40. */
+const sansSalut = t => t.replace(/ ?ﷺ/g, "").replace(/\([^)]*[؀-ۿ][^)]*\)/g, "");
+function qcm(cle, emoji, texte, bonne, autres, garder) {
+  const o = melange([bonne].concat(garder ? autres : melange(autres).slice(0, 3)));
+  return { type: "choix", cle, enonce: (emoji ? '<span class="emo-q" aria-hidden="true">' + emoji + "</span>" : "") + texte, cls: "phrase", options: o, bonne: o.indexOf(bonne), rcls: "ecrit large", dire: sansSalut(texte) };
+}
+const rangerDans = (cle, liste, consigne) => {
+  let tu = melange(liste);
+  for (let x = 0; x < 10 && tu.join() === liste.join(); x++) tu = melange(liste);
+  return { type: "phrase", cle: cle + liste.join(), mots: liste, tuiles: tu, consigne };
+};
+const sousSuite = (liste, n) => melange(liste.map((_, k) => k)).slice(0, n).sort((a, b) => a - b).map(k => liste[k]);
+
+const PROPHETES = [
+  ["Adam", [["Allah lui a appris les noms de toutes les choses.", ""], ["C'est le premier homme.", ""]]],
+  ["Nouh", [["Il a construit une grande arche.", "🚢"], ["Dans son arche, il y avait un couple de chaque animal.", "🦒"]]],
+  ["Ibrahim", [["Il a construit la Kaaba avec son fils Ismaïl.", "🕋"], ["Le feu est devenu frais pour lui : il ne l'a pas brûlé.", "🔥"]]],
+  ["Youssouf", [["Il a vu en rêve onze étoiles, le soleil et la lune.", "⭐"], ["Ses frères l'ont jeté au fond d'un puits.", ""]]],
+  ["Moussa", [["La mer s'est fendue devant lui.", "🌊"], ["Son bâton est devenu un serpent.", "🐍"], ["Bébé, il a été posé dans un coffre sur le fleuve.", ""]]],
+  ["Younous", [["Un très grand poisson l'a avalé.", "🐋"]]],
+  ["Soulayman", [["Il comprenait le langage des oiseaux.", "🐦"], ["Il a souri en entendant parler une fourmi.", "🐜"]]],
+  ["Dawoud", [["Il a reçu un livre : les Psaumes, le Zabour.", "📖"], ["Le fer devenait mou pour lui.", ""]]],
+  ["Salih", [["Son peuple a reçu une chamelle comme signe.", "🐪"]]],
+  ["Ayyoub", [["Il était très malade. Il a prié Allah, et Allah l'a guéri.", ""]]],
+  ["Issa", [["Sa maman s'appelle Maryam.", ""], ["Il a parlé quand il était bébé, dans son berceau.", ""]]],
+  ["Mouhammad ﷺ", [["C'est le dernier des prophètes.", ""], ["C'est à lui que le Coran a été révélé.", "📖"]]]
+];
+const OBJETS_PROPHETES = [["🚢", "Nouh"], ["🐋", "Younous"], ["🕋", "Ibrahim"], ["⭐", "Youssouf"], ["🌊", "Moussa"], ["🐜", "Soulayman"], ["🐪", "Salih"]];
+const VF_PROPHETES = [
+  ["Nouh a construit une grande arche.", "Nouh a construit la Kaaba."],
+  ["Ibrahim a construit la Kaaba avec son fils Ismaïl.", "Ibrahim a été avalé par un grand poisson."],
+  ["Un très grand poisson a avalé Younous.", "Younous a vu onze étoiles en rêve."],
+  ["Youssouf a vu en rêve onze étoiles, le soleil et la lune.", "Youssouf a construit une arche."],
+  ["La mer s'est fendue devant Moussa.", "La mer s'est fendue devant Nouh."],
+  ["Le bâton de Moussa est devenu un serpent.", "Le bâton de Moussa est devenu un oiseau."],
+  ["Soulayman comprenait le langage des oiseaux.", "Soulayman a été avalé par un poisson."],
+  ["Issa est le fils de Maryam.", "Issa est le fils de Nouh."],
+  ["Mouhammad ﷺ est le dernier des prophètes.", "Mouhammad ﷺ est le premier des prophètes."],
+  ["Adam est le premier homme.", "Adam est le dernier des prophètes."],
+  ["Le peuple de Salih a reçu une chamelle comme signe.", "Le peuple de Salih a reçu une baleine."],
+  ["Haroun est le frère de Moussa.", "Haroun est le frère de Youssouf."],
+  ["Le Coran a été révélé à Mouhammad ﷺ.", "Le Coran a été révélé à Nouh."],
+  ["Dawoud a reçu les Psaumes, le Zabour.", "Dawoud a reçu une chamelle."]
+];
+const CHRONO = ["Adam", "Nouh", "Ibrahim", "Youssouf", "Moussa", "Dawoud", "Soulayman", "Issa", "Mouhammad ﷺ"];
+function genProphetes(niv, i) {
+  if (niv === 0) {
+    const k = rnd(PROPHETES.length), p = PROPHETES[k], j = rnd(p[1].length), ind = p[1][j];
+    return qcm("pr" + k + "-" + j, ind[1], ind[0], p[0], PROPHETES.map(x => x[0]).filter(n => n !== p[0]));
+  }
+  if (niv === 1) {
+    const choisis = melange(OBJETS_PROPHETES).slice(0, [3, 4, 5][i] || 5);
+    const cartes = melange(choisis.map(x => ({ qui: x[1], html: '<span class="nom" style="font-size:2.6rem">' + x[0] + "</span>" })).concat(choisis.map(x => ({ qui: x[1], html: '<span class="nom">' + x[1] + "</span>" }))));
+    return { type: "paires", cle: "pp" + i, cartes, tolere: [4, 5, 7][i] || 7 };
+  }
+  if (niv === 2) {
+    const k = rnd(VF_PROPHETES.length), vrai = rnd(2) === 0, t = VF_PROPHETES[k][vrai ? 0 : 1];
+    return { type: "choix", cle: "pv" + k, enonce: t, cls: "phrase", options: ["Vrai", "Faux"], bonne: vrai ? 0 : 1, rcls: "ecrit large", dire: sansSalut(t) };
+  }
+  return rangerDans("pc", sousSuite(CHRONO, [4, 4, 5, 5, 6, 6][i] || 5));
+}
+
+/* ---------- La prière et les piliers ---------- */
+const PRIERES = ["Sobh", "Dhohr", "Asr", "Maghrib", "Icha"];
+const RAKAAT = { Sobh: 2, Dhohr: 4, Asr: 4, Maghrib: 3, Icha: 4 };
+const ABLUTIONS = ["les mains", "la bouche", "le nez", "le visage", "les bras", "la tête", "les oreilles", "les pieds"];
+const Q_PILIERS = [
+  ["", "Combien y a-t-il de piliers de l'islam ?", "5", ["3", "4", "6"]],
+  ["🤲", "On la fait cinq fois par jour. Quel pilier est-ce ?", "la prière", ["le jeûne", "la zakat", "le pèlerinage"]],
+  ["🌙", "Pendant le Ramadan, on ne mange pas le jour. Quel pilier est-ce ?", "le jeûne", ["la prière", "la zakat", "le pèlerinage"]],
+  ["🕋", "C'est le grand voyage à La Mecque. Quel pilier est-ce ?", "le pèlerinage", ["le jeûne", "la zakat", "la prière"]],
+  ["🪙", "On donne une part de son argent aux pauvres. Quel pilier est-ce ?", "la zakat", ["le jeûne", "la prière", "le pèlerinage"]],
+  ["", "Dire qu'il n'y a de dieu qu'Allah et que Mouhammad ﷺ est Son messager. Quel pilier est-ce ?", "l'attestation de foi", ["le jeûne", "la zakat", "le pèlerinage"]],
+  ["", "Combien de fois par jour fait-on la prière ?", "5", ["2", "3", "7"]],
+  ["🕋", "Vers où se tourne-t-on pour prier ?", "vers la Kaaba", ["vers le soleil", "vers la lune", "vers la mer"]],
+  ["", "Dans quelle ville se trouve la Kaaba ?", "La Mecque", ["Médine", "Le Caire", "Paris"]],
+  ["💧", "Que fait-on avant la prière pour se purifier ?", "les ablutions", ["la sieste", "le ménage", "la cuisine"]],
+  ["🕌", "Où les musulmans prient-ils ensemble ?", "à la mosquée", ["à la piscine", "au marché", "au parc"]],
+  ["", "Quel jour a lieu la grande prière de la semaine ?", "le vendredi", ["le lundi", "le mercredi", "le dimanche"]]
+];
+const MOMENTS = [["🌅", "à l'aube, avant le lever du soleil", "Sobh"], ["☀️", "au milieu de la journée", "Dhohr"], ["🌤️", "l'après-midi", "Asr"], ["🌇", "au coucher du soleil", "Maghrib"], ["🌙", "la nuit", "Icha"]];
+function genPriere(niv, i) {
+  if (niv === 0) { const k = rnd(Q_PILIERS.length), q = Q_PILIERS[k]; return qcm("pi" + k, q[0], q[1], q[2], q[3]); }
+  if (niv === 1) {
+    if (i % 4 === 3) return rangerDans("po", i === 3 ? PRIERES : sousSuite(PRIERES, 4), "Remets les prières dans l'ordre de la journée.");
+    if (rnd(3) === 0) { const k = rnd(4), apres = rnd(2) === 0, p = apres ? PRIERES[k] : PRIERES[k + 1]; const rep = apres ? PRIERES[k + 1] : PRIERES[k]; return qcm("pa" + k + apres, "", "Quelle prière vient " + (apres ? "après " : "avant ") + p + " ?", rep, PRIERES.filter(x => x !== rep && x !== p)); }
+    const k = rnd(5), m = MOMENTS[k];
+    return qcm("pm" + k, m[0], "Quelle prière fait-on " + m[1] + " ?", m[2], PRIERES.filter(x => x !== m[2]));
+  }
+  if (niv === 2) {
+    const k = rnd(4);
+    if (k <= 1) { const p = tire(PRIERES); return Object.assign(qcm("ra" + p, "", "Combien de rakaat dans la prière " + (/^[AI]/.test(p) ? "d'" : "de ") + p + " ?", String(RAKAAT[p]), [], true), { rcls: "", options: ["2", "3", "4", "5"], bonne: ["2", "3", "4", "5"].indexOf(String(RAKAAT[p])) }); }
+    if (k === 2) { const n = tire([2, 3]); return qcm("rb" + n, "", "Quelle prière a " + (n === 2 ? "deux" : "trois") + " rakaat ?", n === 2 ? "Sobh" : "Maghrib", ["Dhohr", "Asr", "Icha"]); }
+    const d = melange(PRIERES).slice(0, 2), s = RAKAAT[d[0]] + RAKAAT[d[1]];
+    return Object.assign({ type: "choix", cle: "rs" + d.slice().sort().join(), enonce: "Combien de rakaat en tout pour " + d[0] + " et " + d[1] + " ?", cls: "phrase", dire: "Combien de rakaat en tout pour " + d[0] + " et " + d[1] + " ?" }, choixNombres(s, [1, -1, 2, -2]));
+  }
+  return rangerDans("ab", sousSuite(ABLUTIONS, [5, 6, 7, 8][i] || 8), "Remets les gestes des ablutions dans l'ordre.");
+}
+
+/* ---------- Le Coran et les belles paroles ---------- */
+const Q_PAROLES = [
+  ["🍽️", "Avant de manger, je dis…", "Bismillah", ["In cha Allah", "Macha Allah", "Astaghfiroullah"]],
+  ["🍽️", "Quand j'ai fini de manger, je dis…", "Alhamdoulillah", ["In cha Allah", "Astaghfiroullah", "Assalamou alaykoum"]],
+  ["👋", "Quand je rencontre quelqu'un, je dis…", "Assalamou alaykoum", ["Bismillah", "Astaghfiroullah", "In cha Allah"]],
+  ["", "On me dit « Assalamou alaykoum ». Je réponds…", "Wa alaykoum assalam", ["Bismillah", "In cha Allah", "Macha Allah"]],
+  ["🤧", "Quand j'éternue, je dis…", "Alhamdoulillah", ["Bismillah", "In cha Allah", "Assalamou alaykoum"]],
+  ["📅", "Demain, j'irai au parc. J'ajoute…", "In cha Allah", ["Astaghfiroullah", "Assalamou alaykoum", "Bismillah"]],
+  ["🎁", "Pour dire merci, je dis…", "Jazak Allahou khayran", ["Astaghfiroullah", "Bismillah", "In cha Allah"]],
+  ["🌸", "Je vois quelque chose de très beau. Je dis…", "Macha Allah", ["Astaghfiroullah", "Assalamou alaykoum", "In cha Allah"]],
+  ["", "J'ai fait une bêtise. Je demande pardon à Allah et je dis…", "Astaghfiroullah", ["Bismillah", "Macha Allah", "Assalamou alaykoum"]]
+];
+const Q_CORAN = [
+  ["📖", "Combien y a-t-il de sourates dans le Coran ?", "114", ["100", "99", "30"]],
+  ["📖", "Quelle est la première sourate du Coran ?", "Al-Fatiha", ["An-Nas", "Al-Ikhlas", "Al-Baqara"]],
+  ["📖", "Quelle est la dernière sourate du Coran ?", "An-Nas", ["Al-Fatiha", "Al-Baqara", "Al-Fil"]],
+  ["", "En quelle langue le Coran a-t-il été révélé ?", "en arabe", ["en français", "en anglais", "en turc"]],
+  ["", "À quel prophète le Coran a-t-il été révélé ?", "Mouhammad ﷺ", ["Nouh", "Moussa", "Ibrahim"]],
+  ["", "Quel ange a fait descendre le Coran ?", "Jibril", ["Mikaïl", "Israfil", "Malik"]],
+  ["🌙", "Pendant quel mois le Coran est-il descendu ?", "Ramadan", ["Chaabane", "Rajab", "Mouharram"]],
+  ["", "Dans quel sens lit-on l'arabe ?", "de droite à gauche", ["de gauche à droite", "de haut en bas", "de bas en haut"]],
+  ["📖", "Combien y a-t-il de parties (jouz) dans le Coran ?", "30", ["10", "20", "114"]],
+  ["📖", "Quelle est la plus longue sourate du Coran ?", "Al-Baqara", ["Al-Fatiha", "An-Nas", "Al-Ikhlas"]]
+];
+const SOURATES = [["🐘", "l'éléphant", "fil", "فيل", "Al-Fil"], ["🐜", "les fourmis", "naml", "نمل", "An-Naml"], ["🐝", "les abeilles", "nahl", "نحل", "An-Nahl"], ["🐄", "la vache", "baqara", "بقرة", "Al-Baqara"],
+  ["🕷️", "l'araignée", "ankabout", "عنكبوت", "Al-Ankabout"], ["☀️", "le soleil", "chams", "شمس", "Ach-Chams"], ["🌙", "la lune", "qamar", "قمر", "Al-Qamar"], ["⭐", "l'étoile", "najm", "نجم", "An-Najm"],
+  ["⚡", "le tonnerre", "raad", "رعد", "Ar-Raad"], ["🌃", "la nuit", "layl", "ليل", "Al-Layl"], ["💡", "la lumière", "nour", "نور", "An-Nour"], ["🌅", "l'aube", "fajr", "فجر", "Al-Fajr"]];
+const Q_FETES = [
+  ["🌙", "Quel est le mois du jeûne ?", "Ramadan", ["Chaabane", "Rajab", "Mouharram"]],
+  ["🎉", "Quelle fête vient à la fin du Ramadan ?", "l'Aïd al-Fitr", ["l'Aïd al-Adha", "le vendredi", "le hajj"]],
+  ["🐑", "Quelle est la fête du sacrifice ?", "l'Aïd al-Adha", ["l'Aïd al-Fitr", "le Ramadan", "le vendredi"]],
+  ["🕌", "Dans quelle ville se trouve la mosquée du Prophète ﷺ ?", "Médine", ["La Mecque", "Le Caire", "Jérusalem"]],
+  ["", "Le calendrier de l'islam suit…", "la lune", ["le soleil", "la pluie", "le vent"]],
+  ["", "Pendant le Ramadan, on jeûne…", "de l'aube au coucher du soleil", ["toute la nuit", "seulement à midi", "du soir au matin"]],
+  ["🕋", "Comment s'appelle le pèlerinage à La Mecque ?", "le hajj", ["la zakat", "le souhour", "l'iftar"]],
+  ["🌇", "Le repas qui coupe le jeûne, au coucher du soleil, s'appelle…", "l'iftar", ["le souhour", "le hajj", "la zakat"]],
+  ["🌌", "Le repas pris avant l'aube, pendant le Ramadan, s'appelle…", "le souhour", ["l'iftar", "le hajj", "le goûter"]],
+  ["📅", "Combien y a-t-il de mois dans l'année de l'islam ?", "12", ["10", "11", "13"]]
+];
+function genCoran(niv) {
+  if (niv === 0) { const k = rnd(Q_PAROLES.length), q = Q_PAROLES[k]; return qcm("bp" + k, q[0], q[1], q[2], q[3], true); }
+  if (niv === 1) { const k = rnd(Q_CORAN.length), q = Q_CORAN[k]; return qcm("qc" + k, q[0], q[1], q[2], q[3], true); }
+  if (niv === 2) {
+    const k = rnd(SOURATES.length), s = SOURATES[k];
+    const q = qcm("qs" + k, s[0], "En arabe, " + s[1] + (/^les /.test(s[1]) ? " se disent « " : " se dit « ") + s[2] + " » (" + s[3] + "). Quelle est la sourate qui porte ce nom ?", s[4], SOURATES.filter(x => x !== s).map(x => x[4]));
+    return q;
+  }
+  const k = rnd(Q_FETES.length), q = Q_FETES[k];
+  return qcm("qf" + k, q[0], q[1], q[2], q[3], true);
+}
+
+/* ---------- Le coloriage du Ramadan : le coloriage magique, avec des dessins de l'islam ---------- */
+const DESSINS_ISLAM = [
+  { nom: "la lune et l'étoile", l: ["01100", "11000", "11020", "11000", "01100"], c: ["#27306f", "#ffc531", "#fff3b0"] },
+  { nom: "la Kaaba", l: ["00000", "11111", "22222", "11311", "11311"], c: ["#bfe3ff", "#2a2a3a", "#ffc531", "#d98a00"] },
+  { nom: "une mosquée", l: ["00100", "01110", "21112", "23332", "23132"], c: ["#bfe3ff", "#16b481", "#ffc531", "#f1e3c4"] },
+  { nom: "une lanterne", l: ["00100", "01110", "02320", "02320", "01110"], c: ["#27306f", "#ffc531", "#e5484d", "#fff3b0"] },
+  { nom: "un tapis de prière", l: ["11111", "12221", "12321", "12221", "11111"], c: ["#ffffff", "#e5484d", "#ffc531", "#16b481"] },
+  { nom: "un palmier", l: ["10101", "01110", "00200", "00200", "33233"], c: ["#bfe3ff", "#1fa663", "#8a5a2b", "#f1d9a7"] }
+];
+
 /* ---------- Catalogue ---------- */
 const JEUX = [
+  { id: "prophetes", groupe: "islam", emoji: "🚢", nom: "Les histoires des prophètes", phrase: "Nouh, Ibrahim, Moussa, Younous et les autres", c: 4, n: niv => [8, 3, 8, 6][niv], gen: genProphetes,
+    consignes: ["Lis l'indice. De quel prophète parle-t-on ?", "Retourne deux cartes : trouve l'objet de l'histoire et son prophète.", "Lis la phrase. Est-ce vrai ou faux ?", "Touche les prophètes dans l'ordre, du plus ancien au plus récent."] },
+  { id: "priere", groupe: "islam", emoji: "🕌", nom: "La prière et les piliers", phrase: "Les cinq piliers, les cinq prières, les ablutions", c: 3, n: niv => [8, 8, 8, 4][niv], gen: genPriere,
+    consignes: ["Lis la question, puis touche la bonne réponse.", "Lis la question, puis touche la bonne prière.", "Lis la question, puis touche la bonne réponse.", "Remets les gestes des ablutions dans l'ordre."] },
+  { id: "coran", groupe: "islam", emoji: "📖", nom: "Le Coran et les belles paroles", phrase: "Bismillah, les sourates, le Ramadan et l'Aïd", c: 5, n: () => 8, gen: genCoran,
+    consignes: ["Lis la phrase, puis touche la belle parole qui convient.", "Lis la question, puis touche la bonne réponse.", "Lis bien le mot arabe, puis trouve la sourate.", "Lis la question, puis touche la bonne réponse."] },
+  { id: "ramadan", groupe: "islam", emoji: "🌙", nom: "Le coloriage du Ramadan", phrase: "Calcule et découvre la lune, la mosquée, la lanterne", c: 2, n: () => 2, gen: (niv, i) => genColoriage(niv, i, DESSINS_ISLAM),
+    consignes: ["Touche une couleur, puis les cases qui font son nombre.", "Touche une couleur, puis les cases qui font son nombre.", "Touche une couleur, puis les cases qui font son nombre.", "Touche une couleur, puis les cases qui font son nombre. Les nombres sont grands !"] },
   { id: "coloriage", groupe: "aventure", emoji: "🎨", nom: "Le coloriage magique", phrase: "Calcule, colorie et découvre le dessin", c: 6, n: () => 2, gen: genColoriage,
     consignes: ["Touche une couleur, puis les cases qui font son nombre.", "Touche une couleur, puis les cases qui font son nombre.", "Touche une couleur, puis les cases qui font son nombre.", "Touche une couleur, puis les cases qui font son nombre. Les nombres sont grands !"] },
   { id: "robot", groupe: "aventure", emoji: "🤖", nom: "Le robot Zip", phrase: "Prépare son chemin jusqu'à l'étoile", c: 7, n: () => 4, gen: genRobot,
@@ -1678,7 +1850,8 @@ if (typeof document !== "undefined") (function () {
   const ALBUM = ["🦄", "🐶", "🐱", "🐭", "🐹", "🐰", "🦊", "🐻", "🐼", "🐨", "🐯", "🦁", "🐮", "🐷", "🐸", "🐵", "🐔", "🐧", "🐦", "🐤", "🦆", "🦉", "🦋", "🐌", "🐞", "🐢", "🐙", "🦀", "🐠", "🐬", "🐳",
     "🦓", "🦒", "🐘", "🐪", "🦘", "🐎", "🐑", "🦔", "🦜", "🦩", "🦚", "🐿️", "🍎", "🍐", "🍊", "🍋", "🍌", "🍉", "🍇", "🍓", "🍒", "🍑", "🍍", "🥝", "🥕", "🌽", "🍄", "🥐", "🍩", "🍪", "🎂", "🍭", "🍫", "🍦", "🧁",
     "🚗", "🚌", "🚒", "🚜", "🚲", "🛴", "🚂", "✈️", "🚀", "🛸", "🚁", "⛵", "🌈", "☀️", "🌙", "⭐", "🌟", "🪐", "🌍", "🌋", "🏝️", "🌵", "🌴", "🌻", "🌷", "🌹", "🎈", "🎁", "🎨", "🎸", "🥁", "🎺", "🎻",
-    "⚽", "🏀", "🎾", "🛼", "🪁", "🧸", "🎠", "🎡", "🎢", "🏰", "💎", "🧩", "🎪", "🎭", "🦸‍♀️", "🧚‍♀️", "👸", "👑", "🏆", "💖", "🎆"];
+    "⚽", "🏀", "🎾", "🛼", "🪁", "🧸", "🎠", "🎡", "🎢", "🏰", "💎", "🧩", "🎪", "🎭", "🐝", "🦎", "🐊", "🦈", "🐋", "🦅", "🦢", "🕊️", "🌺", "🍀", "🌼", "🍯", "🥥", "🍰", "🎯", "🪀", "🚤", "🚡", "🏔️", "🕌",
+    "🦸‍♀️", "🧚‍♀️", "👸", "👑", "🏆", "💖", "🎆"];
   let partie = null;
   const rangHtml = j =>
     '<article class="rang" style="' + coul(j.c) + '"><div class="qui"><span class="picto">' + (j.emoji ? '<span class="emo">' + j.emoji + "</span>" : ICONES[j.id] || forme(j.f, j.c - 1)) + "</span><div><h2>" + j.nom + "</h2><p>" + j.phrase + '</p></div></div><div class="niveaux">' +
@@ -1734,6 +1907,11 @@ if (typeof document !== "undefined") (function () {
       "<p>Les étoiles sont gardées sur cet appareil seulement.</p>" +
       '<p class="bas"><button class="btn discret" id="zero">Éteindre toutes les étoiles</button></p></details>';
   const PARENTS_NOUVEAU =
+    "<p><b>L'islam et les prophètes</b> (10/12/2026), ouverts tout de suite. Aucun prophète n'est représenté : on ne montre que des objets de leur histoire (l'arche, la Kaaba, la mer). Chaque indice a été relu dans le Coran. " +
+    "<b>Les histoires des prophètes</b> : 1 lire un indice et trouver le prophète, 2 memory de l'objet et du prophète, 3 vrai ou faux, 4 ranger des prophètes du plus ancien au plus récent. " +
+    "<b>La prière et les piliers</b> : 1 les cinq piliers, la Kaaba, la mosquée, 2 les cinq prières et leur moment, 3 le nombre de rakaat, avec de petites additions, 4 remettre dans l'ordre les gestes des ablutions. " +
+    "<b>Le Coran et les belles paroles</b> : 1 Bismillah, Alhamdoulillah, In cha Allah et les autres, 2 le Coran (sourates, langue, ange Jibril), 3 lire un mot arabe et retrouver la sourate qui porte ce nom, 4 le Ramadan, les deux Aïd, le hajj. " +
+    "<b>Le coloriage du Ramadan</b> : le coloriage magique avec la lune, la mosquée, la Kaaba, la lanterne, le tapis de prière et le palmier. Dans ces jeux, le bouton Écouter lit aussi la question : on y apprend la religion, pas la lecture.</p>" +
     "<p><b>Les grandes aventures</b> (10/12/2026), ouvertes tout de suite : huit jeux où l'on agit au lieu de choisir une réponse. " +
     "<b>Le coloriage magique</b> : chaque case porte un calcul, chaque couleur un nombre ; 1 additions jusqu'à 10, 2 additions et soustractions jusqu'à 18, 3 doubles et sommes de trois nombres, 4 dizaines jusqu'à 90. Deux dessins par partie, trois erreurs permises par dessin. " +
     "<b>Le robot Zip</b> : préparer une suite de flèches, puis lancer le robot ; 1 chemin court, 2 arbres à contourner, 3 et 4 une clé à prendre avant l'étoile, sur une grille plus grande. " +
@@ -1752,7 +1930,7 @@ if (typeof document !== "undefined") (function () {
       '<section class="ciel"><div class="ciel-haut"><div class="lili-boite">' + lili("joie") + '</div><div class="bulle"><b>' + (h < 12 ? "Bonjour" : h < 18 ? "Coucou" : "Bonsoir") + " Mariya !</b><span>Tu es <em>" + rang(n) + '</em>.</span></div>' +
       '<p class="compte"><b>' + n + "</b><span>" + (n > 1 ? "étoiles allumées" : "étoile allumée") + "<br>sur " + MAX + "</span></p></div>" + constellation(n) + prochain(n) +
       '<div class="ciel-boutons"><button class="btn plein" id="album">Mon album : ' + Math.min(n, ALBUM.length) + " " + (n > 1 ? "autocollants" : "autocollant") + "</button></div></section>" +
-      '<div class="jeux">' + blocVerrous() + groupeHtml("Nouveau : les grandes aventures", "aventure") + blocOuverts() + groupeHtml("Avec nos photos", "photos") + groupeHtml("Encore plus d'étoiles", "plus") +
+      '<div class="jeux">' + blocVerrous() + groupeHtml("Nouveau : l'islam et les prophètes", "islam") + groupeHtml("Nouveau : les grandes aventures", "aventure") + blocOuverts() + groupeHtml("Avec nos photos", "photos") + groupeHtml("Encore plus d'étoiles", "plus") +
       groupeHtml("Les jeux du CP", "cp") + groupeHtml("Les premiers jeux", "") + "</div>" +
       parentsHtml().replace("<summary>Pour les parents</summary>", "<summary>Pour les parents</summary>" + PARENTS_NOUVEAU);
     vue.querySelectorAll(".niv").forEach(b => b.onclick = () => lancer(b.dataset.j, +b.dataset.n));
